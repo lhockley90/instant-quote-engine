@@ -28,8 +28,8 @@ async function send(l: any, kind: string, self: string) {
 // Phone alert. It goes through a public service, so it never carries names, numbers or addresses.
 async function push(l: any, done: boolean) {
   const c = await conf(); if (!c.ntfy_topic) return;
-  const n = rank(l.answers).length, what = [KINDS[l.kind], n ? `${n} possible leak${n > 1 ? 's' : ''}` : '', l.email ? '' : 'mobile only, needs a message from you'].filter(Boolean).join(', ');
-  try { await fetch('https://ntfy.sh/', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ topic: c.ntfy_topic, title: done ? 'Wants a fixed price' : l.question ? 'New question' : 'New lead', message: (what ? what + '. ' : '') + 'Tap to open your desk.', priority: done ? 5 : 4, tags: [done ? 'moneybag' : 'droplet'], click: `${c.site}/desk/` }) }); } catch { /* the email alert still goes */ }
+  const n = rank(l.answers).length, what = [KINDS[l.kind], n ? `${n} possible leak${n > 1 ? 's' : ''}` : '', l.email ? '' : 'mobile number only'].filter(Boolean).join(', ');
+  try { await fetch('https://ntfy.sh/', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ topic: c.ntfy_topic, title: done ? 'Wants a fixed price' : l.question ? 'New question' : 'New lead', message: (what ? what.charAt(0).toUpperCase() + what.slice(1) + '. ' : '') + 'Tap to open your desk.', priority: done ? 5 : 4, tags: [done ? 'moneybag' : 'droplet'], click: `${c.site}/desk/` }) }); } catch { /* the email alert still goes */ }
 }
 
 async function desk(b: any, c: any, reply: (o: any, st?: number) => Response) {

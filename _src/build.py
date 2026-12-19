@@ -347,8 +347,7 @@ def build():
 <p>We may update these terms and will email you about important changes before they take effect.</p>
 <h2>10. Contact</h2><p>{CONTACT_LINE.capitalize() if not CONTACT_EMAIL else CONTACT_LINE}</p>
 </div></div></section>'''
-    write('/terms/', page('/terms/', 'Terms of service | AiEngineered', 'Terms for AiEngineered instant quote calculators: what you get, price, cancelling, guide prices and which law applies.', terms))
-    urls.append(('/terms/', '0.3'))
+    write('/terms/', page('/terms/', 'Terms of service | AiEngineered', 'Terms for AiEngineered instant quote calculators: what you get, price, cancelling, guide prices and which law applies.', terms, noindex=True))   # kept out of search because it has to name the owner
 
     thanks = dark_head([('Home', '/'), ('Thank you', '')], 'Payment received. Thank you.', 'Your calculator link and website code are on their way to your email now. They usually arrive within a few minutes.') + f'''
 <section class="sec"><div class="wrap"><div class="prose"><ul>
