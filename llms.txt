@@ -1,27 +1,54 @@
 # AiEngineered
 
-> AiEngineered builds instant quote calculators for trades, clinics, salons and other local businesses in the UK, Ireland and the US. Customers pick a job, see a guide price for the area, and send their details to the business by email. Price: £197 setup, then £49 a month, cancel any time. Run by Liam Hockley, a sole trader in the United Kingdom.
+> AiEngineered is a UK business that finds where small businesses lose customers and money, then fixes it. The free leak check asks eight questions and returns a ranked list. Fixes include a 24-hour automated front desk, online booking with deposits, quote follow-ups, reviews, repeat-customer reminders and getting found on Google and AI search.
 
 ## How it works
-- A business builds a free preview with its name, town and type of business.
-- If they like it, they pay £197 setup plus £49 a month through Stripe and receive their calculator link and website code by email within minutes.
-- Their customers choose a job and size, see a guide price range, and send a request. The request is emailed to the business with one-tap call and WhatsApp buttons.
-- Clinics, salons and similar businesses edit their own prices from a private link; trades tell AiEngineered what they charge and the price level is adjusted to match.
-- Cancelling is self-serve through Stripe; the plan runs to the end of the paid month, then requests stop.
+- Find: a free eight-question check, then a person looks at the business within one working day.
+- Fix: the biggest leak first, at one fixed price agreed in writing.
+- Keep: an optional monthly plan with a short leak report. 30 days’ notice to stop.
 
-## Key pages
-- [Home](https://aiengineered.co.uk/)
-- [Pricing](https://aiengineered.co.uk/pricing/): £197 setup, £49 a month
-- [FAQ](https://aiengineered.co.uk/faq/)
-- [All calculators](https://aiengineered.co.uk/instant-quote-calculator/)
-- [Contact](https://aiengineered.co.uk/contact/)
+## What it fixes
+- [AI receptionist for small businesses: a front desk that answers day and night](https://aiengineered.co.uk/ai-receptionist/): An AI receptionist is an automated front desk. It answers enquiries straight away, offers times or prices, takes the customer’s details and passes anything unusual to a person. Ours covers your website first. Phone calls and social media messages can be added if you need them.
+- [Online booking with deposits for small businesses](https://aiengineered.co.uk/online-booking-deposits/): Customers pick a time that’s really free, pay a small deposit to hold it, and get a reminder before they come. It goes straight into your calendar, so you stop swapping messages about dates and have fewer empty slots.
+- [Get found on Google, Maps and AI search](https://aiengineered.co.uk/google-and-ai-search/): We put right the things search engines and AI tools use to understand a local business: your Google Business Profile, a clear page for each service, matching details across the web and steady reviews. Nobody can promise first place, and we won’t.
+- [Automatic review requests and reminders that bring customers back](https://aiengineered.co.uk/reviews-and-repeat-customers/): After each job, your customer gets a thank-you and a review link. When they’re due again, they get a reminder with a booking link. It happens every time, without anybody having to remember, and it stops when someone opts out.
+
+## By type of business
+- [How clinics and dentists lose patients, and how to fix it](https://aiengineered.co.uk/for/clinics-dentists/): Clinics mostly lose patients between the first question and the first appointment. Reception is busy or closed, the price isn’t shown, and nobody chases the people who asked. An instant reply, clear price ranges and a booking link with a deposit close most of that gap.
+- [How salons lose bookings, and how to fix it](https://aiengineered.co.uk/for/salons-beauty/): Salons lose most bookings in their messages. You can’t answer Instagram with colour on your hands, so people book elsewhere. A booking link with a deposit, a reminder and a rebooking nudge fix the three biggest leaks.
+- [How tattoo studios lose clients, and how to fix it](https://aiengineered.co.uk/for/tattoo-studios/): Tattoo enquiries get lost because they arrive as half a question in a DM. A short form that captures the idea, size, placement and budget, replies straight away and asks for a deposit turns a chat into a booking.
+- [How trades lose jobs, and how to fix it](https://aiengineered.co.uk/for/trades/): Trades lose jobs while they’re on other jobs. The call goes unanswered, the quote goes out late and nobody follows it up. An instant reply that collects photos and a postcode, plus quote follow-ups that send themselves, wins back the easiest work.
+- [How venues and restaurants lose bookings, and how to fix it](https://aiengineered.co.uk/for/venues-restaurants/): Venues lose bookings in the gap between the enquiry and the viewing. Couples and organisers ask several places at once, so the venue that answers first with dates and prices gets the visit. Follow up the visit and you win more of them.
+- [How accountants, solicitors and other firms lose clients, and how to fix it](https://aiengineered.co.uk/for/professional-firms/): Firms lose clients before the first meeting. People want to know whether you handle their problem, roughly what it costs and when they can talk to somebody. Answer those three straight away and follow up every proposal, and more first enquiries become clients.
+- [How shops lose sales, and how to fix it](https://aiengineered.co.uk/for/shops/): Shops lose sales when a simple question goes unanswered and when nobody invites the customer back. Answer stock, delivery and personalising questions straight away, make paying easy, and message buyers when they’re likely to need you again.
 
 ## Guides
+- [How to make more money in your business without more customers](https://aiengineered.co.uk/guides/make-more-money-in-your-business/): Fix what happens to the people who already contact you before you pay to find more. Reply faster, follow up every quote, let people book and pay on the spot, and bring past customers back. Each one earns more from demand you already have.
+- [Why is my business not getting customers? Eight places to look](https://aiengineered.co.uk/guides/why-is-my-business-not-getting-customers/): There are only two reasons. Either people can’t find you, or they find you and something stops them buying. Work out which one first, because the fixes are completely different and the second one is usually cheaper.
+- [Why your website gets visitors but no enquiries](https://aiengineered.co.uk/guides/website-visitors-but-no-enquiries/): Visitors leave without enquiring when the page doesn’t quickly answer three things: do you do what I need, roughly what does it cost, and how do I get it. Put those three on the first screen, then make enquiring take one step.
+- [How fast should you reply to an enquiry, and how to do it when you’re busy](https://aiengineered.co.uk/guides/reply-to-enquiries-faster/): Reply within minutes if you can, and always the same day. The first reply doesn’t need to answer everything. It needs to say you’ve got the message, give one useful thing, such as a price guide or free times, and say when a person will follow up.
+- [How to follow up a quote without being pushy, with messages to copy](https://aiengineered.co.uk/guides/follow-up-a-quote/): Follow up three times: after a day or two, after about a week, then once more to close it. Keep each message short, give one reason to reply, and make it easy to say no. Stop as soon as they answer.
+- [How to stop no-shows: reminders, deposits and fair wording](https://aiengineered.co.uk/guides/stop-no-shows/): Use three things together: a small deposit when people book, a reminder the day before, and an easy way to move the appointment. Deposits give people a reason to turn up. Easy rebooking means they tell you instead of vanishing.
+- [How to get more Google reviews without breaking the rules](https://aiengineered.co.uk/guides/get-more-google-reviews/): Ask every customer, on the same day, with a direct link. Don’t offer anything in return and don’t ask only the happy ones, because Google doesn’t allow either. Then reply to every review you get.
+- [How to get your business to show up on Google, Maps and ChatGPT](https://aiengineered.co.uk/guides/show-up-on-google-and-chatgpt/): Complete your Google Business Profile, build one clear page for each thing you do, and keep your name, address and hours the same everywhere. Google says the same basics decide whether you appear in its AI answers, so you don’t need special files or tricks.
+- [How to get customers to come back, with messages and timings](https://aiengineered.co.uk/guides/bring-customers-back/): Message people when they’re due, not when you’re quiet. Work out how often a good customer comes back, send one useful reminder just before then, and a different message if they’ve drifted. Make rebooking one tap.
 - [Should you show prices on your website?](https://aiengineered.co.uk/guides/should-you-show-prices-on-your-website/): Usually yes, as a guide range rather than a fixed price. It answers the first question most customers have, filters out people whose budget doesn’t fit, and you still confirm the final price.
 - [How to add a quote calculator to your website, Instagram and Google profile](https://aiengineered.co.uk/guides/add-a-quote-calculator-to-your-website/): Paste one line of embed code into your website builder’s HTML or embed block, or share the calculator as a link in your Instagram bio, Facebook page and Google Business Profile. No website? The link works on its own.
 - [Quote calculator or contact form: which gets you better enquiries?](https://aiengineered.co.uk/guides/quote-calculator-vs-contact-form/): A contact form asks customers to wait for a price; a quote calculator shows a guide price first and sends you the job, size and budget with the enquiry. Calculators suit businesses whose customers ask “how much?” first; contact forms suit work that can’t be priced without a conversation.
+- [Missed enquiry calculator](https://aiengineered.co.uk/missed-enquiry-calculator/): works out what unanswered enquiries cost a business.
 
-## Calculators by business type
+## Common questions
+- What does AiEngineered do? We find where a business loses customers and money, then fix it. That could mean getting found on Google, answering enquiries in seconds, taking bookings and deposits, following up quotes or bringing past customers back.
+- How do I find out where my business is losing money? Follow a customer from finding you to coming back, and ask what happens at each step. Wherever the answer is “nothing” or “I don’t know”, you have a leak. Our free check asks those eight questions and puts the answers in order.
+- What does it cost? The check is free. If you want a leak fixed, you get one fixed setup price in writing before anything starts, plus a monthly fee if there’s something to keep running. It depends on the leak, so we quote after looking at your business.
+- Do I need a new website? No. Most fixes can be added to the site you have, or run from a link in your social media bio. If your site is the leak, we’ll say so.
+- How fast are the replies? Website enquiries get an automatic reply in seconds, day or night. Phone calls and social media messages are only covered if we set those up for you.
+- Will it sound like a robot? You agree the wording first, so it sounds like you. It tells people it’s automated, and anything it can’t answer comes to you.
+- Can I stop? Yes. Monthly plans stop with 30 days’ notice, and you keep your domain, your content and your customer list.
+- What kinds of business is this for? Any business that takes enquiries, bookings or orders: clinics, salons, studios, trades, venues, firms, shops and anything in between.
+
+## Instant quote calculators
+£197 setup, then £49 a month, cancel any time.
 - [Instant quote calculator for roofers](https://aiengineered.co.uk/instant-quote-calculator/roofers/): New roof, Flat roofing, Roof repairs, Fascias & soffits, Guttering, Chimney repairs
 - [Instant quote calculator for plumbers](https://aiengineered.co.uk/instant-quote-calculator/plumbers/): Boiler installation, Bathroom fitting, Leak & pipe repairs, Power flush, Hot water cylinder, Radiator replacement
 - [Instant quote calculator for electricians](https://aiengineered.co.uk/instant-quote-calculator/electricians/): Full rewire, Consumer unit upgrade, EV charger installation, EICR testing, Lighting & sockets, Outdoor lighting
@@ -48,4 +75,4 @@
 ## Contact
 - Contact form: https://aiengineered.co.uk/contact/
 - Email: hello@aiengineered.co.uk
-- No calls needed; everything is handled online and by email.
+- Replies are instant. A person answers within one working day.

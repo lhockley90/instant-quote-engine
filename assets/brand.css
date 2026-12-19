@@ -1,0 +1,12 @@
+/* The calculator pages keep their layout and take the new AiEngineered look. Loaded after site.css. */
+:root{--night:#04161d;--night-2:#07202a;--night-3:#0c2f3b;--line-d:#1f5361;--text-d:#ecf7f7;--muted-d:#a5c3c8;--blue:#b3eef3;--blue-hi:#fff;--blue-deep:#b3eef3;--mint:#b3eef3;--paper:#07202a;--white:#0c2f3b;--ink:#ecf7f7;--slate:#a5c3c8;--line:#1f5361;--display:var(--sans);--body:var(--sans);--shadow:none;color-scheme:dark}
+h1,h2,h3{font-stretch:114%}
+.btn{border-radius:6px;box-shadow:none;color:#04161d}.btn:hover{background:#fff;color:#04161d}.btn.ghost{color:#ecf7f7;border-color:#4f8b99}.btn.ghost:hover{color:#ecf7f7}
+.hero{background:#07202a}.cta{background:#0c2f3b}.hero .lede a,.dark a{color:#b3eef3}
+.app{background:#0c2f3b;border-radius:10px;box-shadow:none;animation:none!important}.app select,.form select{background-color:#04161d;border-color:#4f8b99;border-radius:6px}.form input,.form textarea,.light-form .form input,.light-form .form textarea{background:#04161d;border-color:#4f8b99;color:#ecf7f7;border-radius:6px}.light-form .form label{color:#a5c3c8}.light-form .err,.err{color:#ff9a8b}
+.chip{background:#04161d;border-color:#1f5361;color:#ecf7f7;border-radius:6px;min-height:44px}.chip[aria-pressed=true]{background:#b3eef3;border-color:#b3eef3;color:#04161d}.seg,.readout{background:#04161d;border-radius:8px}.seg .chip[aria-pressed=true]{background:#b3eef3;color:#04161d}
+.bar i{background:#b3eef3;box-shadow:none}.live{color:#b3eef3;background:none;border-color:#4f8b99}.live:before{box-shadow:none}.app-note{background:#04161d;border-color:#4f8b99;color:#ecf7f7}.scale{color:#a5c3c8}
+.steps li,.mail,.plan,.guide,.jobs{border-radius:10px}.steps li:before{background:#b3eef3;color:#04161d;border-radius:6px}.mail td{border-color:#1f5361}.mail-top .av{background:#b3eef3;color:#04161d}.mail .btns span,.mail .btns span+span{background:#b3eef3;color:#04161d}
+.jobs th,.prose th{background:#04161d}.prose .note{background:#0c2f3b;border-color:#1f5361;color:#ecf7f7}.prose pre{background:#04161d}.guide:hover{border-color:#b3eef3}.faq details[open] summary i{background:#04161d}.faq summary::after{content:none}
+.lead input{width:100%;min-height:50px;margin-top:6px;padding:0 14px;background:#04161d;border:1.5px solid #4f8b99;border-radius:6px;color:#ecf7f7;font:inherit}.lead{display:grid;gap:14px}.hp{position:absolute;left:-9999px}
+.wrap{padding-inline:max(20px,4vw)}.prose table,.jobs{display:block;overflow-x:auto}.jobs th,.jobs td{padding:13px 12px}.biz a,.prose td{overflow-wrap:anywhere}

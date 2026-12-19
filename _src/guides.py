@@ -40,7 +40,7 @@ GUIDES = [
  dict(slug='add-a-quote-calculator-to-your-website',
   title='How to add a quote calculator to your website',
   h1='How to add a quote calculator to your website, Instagram and Google profile',
-  desc='Step-by-step: add an instant quote calculator to WordPress, Wix, Squarespace and other website builders with one line of code, or share it as a link on Instagram, Facebook and Google.',
+  desc='How to add a quote calculator to Wix, Squarespace, WordPress or Shopify, or share it from Instagram, Facebook and Google without a website.',
   summary='Paste one line of embed code into your website builder’s HTML or embed block, or share the calculator as a link in your Instagram bio, Facebook page and Google Business Profile. No website? The link works on its own.',
   faqs=[('Do I need a website to use a quote calculator?', 'No. The calculator has its own link, which works in an Instagram bio, a Facebook page, WhatsApp messages or as a QR code on vans and flyers.'),
         ('Will an embedded calculator slow my site down?', 'An embed only loads when the page with it is opened, and you can put it on its own page so the rest of your site is unaffected.')],

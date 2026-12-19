@@ -1,9 +1,8 @@
-/* AiEngineered: live estimate panel, "build my free preview" form and the contact form. */
+/* AiEngineered: live estimate panel, and the "build my free preview" form. */
 (function () {
   'use strict';
   var TRADES_URL = 'https://instant-quote-engine.vercel.app/';
   var CLINIC_URL = 'https://instant-clinic-quote.vercel.app/';
-  var CONTACT_HOOK = 'https://uk-trade-engine.app.n8n.cloud/webhook/aiengineered-contact';
   function $(id) { return document.getElementById(id); }
   function money(n) { return '£' + Math.round(n).toLocaleString('en-GB'); }
   function lc(s) { return s.charAt(0).toLowerCase() + s.slice(1); }
@@ -71,23 +70,4 @@
     });
   }
 
-  /* ---------- Contact form ---------- */
-  var cf = $('contact-form');
-  if (cf) {
-    cf.addEventListener('submit', function (e) {
-      e.preventDefault();
-      var err = $('cf-err'), ok = $('cf-ok'), btn = cf.querySelector('button[type=submit]');
-      var body = { name: $('cf-name').value.trim(), email: $('cf-email').value.trim(), business: $('cf-business').value.trim(), message: $('cf-message').value.trim(), website: $('cf-hp').value };
-      if (body.name.length < 2) { err.textContent = 'Add your name.'; return; }
-      if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(body.email)) { err.textContent = 'Add an email address we can reply to.'; return; }
-      if (body.message.length < 5) { err.textContent = 'Add a message.'; return; }
-      err.textContent = ''; btn.disabled = true; btn.textContent = 'Sending…';
-      fetch(CONTACT_HOOK, { method: 'POST', mode: 'cors', credentials: 'omit', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) })
-        .then(function (res) {
-          if (!res.ok) { throw new Error(String(res.status)); }
-          cf.reset(); ok.hidden = false; btn.textContent = 'Message sent';
-        })
-        .catch(function () { err.textContent = 'That didn’t send. Please try again in a minute.'; btn.disabled = false; btn.textContent = 'Send message'; });
-    });
-  }
 })();

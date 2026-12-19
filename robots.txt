@@ -1,6 +1,5 @@
 User-agent: *
 Allow: /
-Disallow: /thanks/
 
 # AI search and assistant crawlers are welcome
 User-agent: GPTBot

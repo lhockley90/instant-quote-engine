@@ -1,14 +1,16 @@
 #!/usr/bin/env python3
 """Builds the AiEngineered static site into ./out (served by Vercel from the 'website' branch)."""
-import json, os, shutil, html, datetime
+import json, os, shutil, html, datetime, sys
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), 'leak'))
+import shell, site_pages
 from data import build_niches
 from guides import GUIDES
 
 BASE = os.environ.get('SITE_BASE', 'https://aiengineered.co.uk').rstrip('/')
-CONTACT_EMAIL = os.environ.get('CONTACT_EMAIL', '')   # shown once hello@aiengineered.co.uk forwards to Liam's inbox
+CONTACT_EMAIL = os.environ.get('CONTACT_EMAIL', 'hello@aiengineered.co.uk')
 PORTAL = 'https://billing.stripe.com/p/login/dRm3cwd5bfqIaB6cCVbAs00'
 INDEXNOW_KEY = '7f3c9a1e5b8d4c2fa6e1d0b9c8a7f6e5'
-BING_VERIFY = os.environ.get('BING_VERIFY', '')   # msvalidate.01 content value from Bing Webmaster Tools
+BING_VERIFY = os.environ.get('BING_VERIFY', '2B04E7CB8BDE74BFDDADEE21380A2A41')   # msvalidate.01 content value from Bing Webmaster Tools
 TODAY = datetime.date.today().isoformat()
 TODAY_LONG = datetime.date.today().strftime('%-d %B %Y')
 OUT = 'out'
@@ -36,11 +38,10 @@ MARK = ('<svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32
         '<path d="M9.5 10.5v11M22.5 10.5v11" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/>'
         '<path d="M13 16h6" stroke="#34E3A4" stroke-width="2.6" stroke-linecap="round"/></svg>')
 
-ORG = {"@type": "Organization", "@id": BASE + "/#org", "name": "AiEngineered", "url": BASE + "/", "logo": BASE + "/icon-512.png",
+ORG_OLD = {"@type": "Organization", "@id": BASE + "/#org", "name": "AiEngineered", "url": BASE + "/", "logo": BASE + "/icon-512.png",
        "description": "AiEngineered builds instant quote calculators for trades, clinics and local businesses in the UK, Ireland and the US.",
-       "founder": {"@type": "Person", "name": "Liam Hockley"}, "areaServed": ["GB", "IE", "US"],
+       "areaServed": ["GB", "IE", "US"],
        "contactPoint": {"@type": "ContactPoint", "contactType": "customer support", "url": BASE + "/contact/", "availableLanguage": "en"}}
-if CONTACT_EMAIL: ORG["email"] = CONTACT_EMAIL
 OFFER = {"@type": "Offer", "price": "197.00", "priceCurrency": "GBP", "url": BASE + "/pricing/", "availability": "https://schema.org/InStock",
          "description": "£197 setup, then £49 a month. Cancel any time.",
          "priceSpecification": [
@@ -69,58 +70,10 @@ def niche_options(selected=None):
 def ld(obj): return '<script type="application/ld+json">' + json.dumps(obj, ensure_ascii=False, separators=(',', ':')).replace('</', '<\\/') + '</script>'
 
 def page(path, title, desc, body, schema=None, noindex=False, og_title=None):
-    url = BASE + path
-    graph = [ORG, {"@type": "WebSite", "@id": BASE + "/#site", "url": BASE + "/", "name": "AiEngineered", "inLanguage": "en-GB", "publisher": {"@id": BASE + "/#org"}}]
-    if schema: graph += schema
-    cta_href = '#build' if 'id="build"' in body else '/#build'
-    return f'''<!doctype html>
-<html lang="en-GB">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-{f'<meta name="msvalidate.01" content="{e(BING_VERIFY)}">' + chr(10) if BING_VERIFY and path == '/' else ''}<title>{e(title)}</title>
-<meta name="description" content="{e(desc)}">
-<meta name="robots" content="{'noindex' if noindex else 'index, follow, max-image-preview:large, max-snippet:-1'}">
-<link rel="canonical" href="{url}">
-<meta property="og:type" content="website">
-<meta property="og:site_name" content="AiEngineered">
-<meta property="og:title" content="{e(og_title or title)}">
-<meta property="og:description" content="{e(desc)}">
-<meta property="og:url" content="{url}">
-<meta property="og:image" content="{BASE}/og.png">
-<meta property="og:locale" content="en_GB">
-<meta name="twitter:card" content="summary_large_image">
-<meta name="theme-color" content="#070C1E">
-<link rel="icon" href="/favicon.svg" type="image/svg+xml">
-<link rel="apple-touch-icon" href="/apple-touch-icon.png">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600&family=Sora:wght@500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/assets/site.css?v=2">
-{ld({"@context": "https://schema.org", "@graph": graph})}
-</head>
-<body>
-<a class="skip" href="#main">Skip to content</a>
-<header class="top"><div class="wrap">
-<a class="brand" href="/" aria-label="AiEngineered home">{MARK}<span>AiEngineered</span></a>
-<nav class="nav" aria-label="Main"><a class="link" href="/instant-quote-calculator/">Calculators</a><a class="link" href="/pricing/">Pricing</a><a class="link" href="/guides/">Guides</a><a class="link" href="/faq/">FAQ</a><a class="btn sm" href="{cta_href}">Get started</a></nav>
-</div></header>
-<main id="main">
-{body}
-</main>
-<footer class="foot"><div class="wrap">
-<div class="foot-grid">
-<div><a class="brand" href="/">{MARK}<span>AiEngineered</span></a><p style="margin-top:14px">Instant quote calculators for trades, clinics and local businesses in the UK, Ireland and the US.</p><p class="secure" style="color:inherit">{icon('lock')}Secure checkout by Stripe</p></div>
-<div><h4>Product</h4><ul><li><a href="/instant-quote-calculator/">Calculators</a></li><li><a href="/pricing/">Pricing</a></li><li><a href="/guides/">Guides</a></li><li><a href="/faq/">FAQ</a></li></ul></div>
-<div><h4>Company</h4><ul><li><a href="/about/">About</a></li><li><a href="/contact/">Contact</a></li><li><a href="{PORTAL}">Manage my plan</a></li></ul></div>
-<div><h4>Legal</h4><ul><li><a href="/terms/">Terms of service</a></li><li><a href="/privacy/">Privacy notice</a></li></ul></div>
-</div>
-<p class="legal">© {datetime.date.today().year} AiEngineered, a trading name of Liam Hockley, sole trader, United Kingdom. Prices on calculators are guide estimates, not quotes.</p>
-</div></footer>
-<script src="/assets/site.js?v=2" defer></script>
-</body>
-</html>
-'''
+    """Calculator pages: old layout, new frame and look."""
+    body = body.replace('href="/#build"', 'href="/instant-quote-calculator/#build"')
+    return (shell.head(path, title, desc, None if noindex else (schema or []), noindex=noindex, css=('site', 'shell', 'brand'), kind='website')
+            + f'\n<body>\n{shell.header(path)}\n<main id="main">\n{body}\n</main>' + site_pages.FT(GUIDE_LINKS, ('lead', 'site'), False))
 
 def est_data(niches, current):
     d = {"current": current, "niches": [{"key": n['key'], "kind": n['kind'], "people": n['people'], "sizes": n['sizes'],
@@ -232,9 +185,10 @@ def build():
     if os.path.exists(OUT): shutil.rmtree(OUT)
     shutil.copytree('static', OUT)
     open(os.path.join(OUT, INDEXNOW_KEY + '.txt'), 'w').write(INDEXNOW_KEY)
-    urls = []
+    global GUIDE_LINKS
+    urls, GUIDE_LINKS = site_pages.build_new(write, GUIDES, f'<meta name="msvalidate.01" content="{e(BING_VERIFY)}">\n' if BING_VERIFY else '')
 
-    # ---------- Home ----------
+    # ---------- Old home, now part of the calculators page ----------
     body = f'''<section class="hero"><div class="wrap split">
 <div>
 <h1>Show customers a price before they pick up the phone.</h1>
@@ -267,21 +221,11 @@ def build():
                     "provider": {"@id": BASE + "/#org"}, "areaServed": ["GB", "IE", "US"], "offers": OFFER,
                     "description": "A guide-price calculator for a business’s website, Instagram bio or Google profile. Customers pick a job, see a price range for the area and send their details to the business by email."},
                    faq_schema(GLOBAL_FAQ[:6])]
-    write('/', page('/', 'Instant quote calculators for trades and local businesses | AiEngineered',
+    write('/instant-quote-calculator/', page('/instant-quote-calculator/', 'Instant quote calculators for trades and local businesses | AiEngineered',
                     'Let customers see a guide price on your website or Instagram, then send you their details. Built for trades, clinics and local businesses. £197 setup, £49 a month.',
                     body, home_schema, og_title='Show customers a price before they pick up the phone'))
-    urls.append(('/', '1.0'))
+    urls.append(('/instant-quote-calculator/', '0.8'))
 
-    # ---------- Calculator index ----------
-    def idx_row(n): return f'<li><a href="/instant-quote-calculator/{n["slug"]}/"><b style="font-weight:550">{e(n["name"])}</b><span>{len(n["jobs"])} jobs priced</span>{icon("chev")}</a></li>'
-    body = dark_head([('Home', '/'), ('Calculators', '')], 'Instant quote calculators', 'A calculator for each kind of business, with the jobs your customers ask about and typical UK guide prices to start from.') + f'''
-<section class="sec"><div class="wrap"><div class="cols"><div><h3>Trades</h3><ul class="biz">{''.join(idx_row(n) for n in TRADES)}</ul></div><div><h3>Clinics, salons and local services</h3><ul class="biz">{''.join(idx_row(n) for n in CLINICS)}</ul></div></div></div></section>
-{build_section()}'''
-    write('/instant-quote-calculator/', page('/instant-quote-calculator/', 'Instant quote calculators for every kind of business | AiEngineered',
-          'Instant quote calculators for roofers, plumbers, electricians, builders, aesthetics clinics, salons, groomers, photographers and more.', body,
-          [crumbs_schema([('Home', '/'), ('Instant quote calculators', '/instant-quote-calculator/')]),
-           {"@type": "ItemList", "itemListElement": [{"@type": "ListItem", "position": i + 1, "url": BASE + '/instant-quote-calculator/' + n['slug'] + '/', "name": 'Instant quote calculator for ' + n['plural']} for i, n in enumerate(NICHES)]}]))
-    urls.append(('/instant-quote-calculator/', '0.9'))
 
     # ---------- Niche pages ----------
     for n in NICHES:
@@ -359,55 +303,16 @@ def build():
     urls.append(('/faq/', '0.7'))
 
     # ---------- Guides ----------
-    body = dark_head([('Home', '/'), ('Guides', '')], 'Guides', 'Straight answers for trades, clinics and local businesses about pricing online and getting more enquiries.') + f'<section class="sec"><div class="wrap">{guide_cards(GUIDES)}</div></section>' + build_section()
-    write('/guides/', page('/guides/', 'Guides for small businesses on pricing online | AiEngineered', 'Practical guides on showing prices on your website, adding a quote calculator and getting better enquiries.', body,
-          [crumbs_schema([('Home', '/'), ('Guides', '/guides/')])]))
-    urls.append(('/guides/', '0.7'))
     for g in GUIDES:
         path = '/guides/%s/' % g['slug']
-        body = dark_head([('Home', '/'), ('Guides', '/guides/'), (g['title'], '')], g['h1'], e(g['desc']), f'<p class="meta" style="margin-top:18px">By Liam Hockley, AiEngineered. Updated {TODAY_LONG}.</p>') + \
+        body = dark_head([('Home', '/'), ('Guides', '/guides/'), (g['title'], '')], g['h1'], e(g['desc']), f'<p class="meta" style="margin-top:18px">By AiEngineered. Updated {TODAY_LONG}.</p>') + \
             f'<section class="sec"><div class="wrap"><article class="prose">{g["body"]}</article></div></section>' + faq_block(g['faqs'], 'Common questions') + build_section()
         schema = [crumbs_schema([('Home', '/'), ('Guides', '/guides/'), (g['title'], path)]),
                   {"@type": "Article", "headline": g['h1'], "description": g['desc'], "datePublished": TODAY, "dateModified": TODAY,
-                   "author": {"@type": "Person", "name": "Liam Hockley"}, "publisher": {"@id": BASE + "/#org"}, "mainEntityOfPage": BASE + path, "image": BASE + "/og.png"},
+                   "author": {"@id": BASE + "/#org"}, "publisher": {"@id": BASE + "/#org"}, "mainEntityOfPage": BASE + path, "image": BASE + "/og.png"},
                   faq_schema(g['faqs'])]
         write(path, page(path, g['h1'] + ' | AiEngineered', g['desc'], body, schema))
         urls.append((path, '0.7'))
-
-    # ---------- About ----------
-    body = dark_head([('Home', '/'), ('About', '')], 'About AiEngineered', 'AiEngineered is a small UK business run by Liam Hockley. It builds instant quote calculators for trades, clinics, salons and other local businesses.') + f'''
-<section class="sec"><div class="wrap"><div class="prose">
-<p>Most people want a rough price before they contact anyone, and most small businesses don’t have time to answer “how much?” all day. A calculator answers it straight away and sends you the people who are happy with the price.</p>
-<h2>New, and open about it</h2>
-<p>AiEngineered is a new business, so you won’t find a wall of reviews here yet. Instead, you can see exactly what you would get before paying anything: build a free preview with your business name and town.</p>
-<h2>How we work</h2>
-<ul><li>Everything is handled online and by email. There is no need to book a call.</li><li>Payments are taken securely by Stripe. We never see your full card details.</li><li>No contract. Cancel from your billing link whenever you like.</li></ul>
-<h2>The business</h2>
-<p>AiEngineered is a trading name of Liam Hockley, a sole trader in the United Kingdom. Get in touch through {CONTACT_LINE}.</p>
-</div></div></section>{build_section()}'''
-    write('/about/', page('/about/', 'About AiEngineered', 'AiEngineered is a small UK business run by Liam Hockley, building instant quote calculators for trades, clinics and local businesses.', body,
-          [crumbs_schema([('Home', '/'), ('About', '/about/')]), {"@type": "AboutPage", "url": BASE + "/about/", "about": {"@id": BASE + "/#org"}}]))
-    urls.append(('/about/', '0.5'))
-
-    # ---------- Contact ----------
-    body = dark_head([('Home', '/'), ('Contact', '')], 'Contact', 'Questions before you sign up, or help with your calculator. We reply by email, usually the same day.') + f'''
-<section class="sec light-form"><div class="wrap split" style="align-items:start">
-<form class="form" id="contact-form" novalidate>
-<div><label for="cf-name">Your name</label><input type="text" id="cf-name" autocomplete="name" maxlength="80" required></div>
-<div><label for="cf-email">Email</label><input type="email" id="cf-email" autocomplete="email" maxlength="120" required></div>
-<div class="full"><label for="cf-business">Business name (optional)</label><input type="text" id="cf-business" autocomplete="organization" maxlength="80"></div>
-<div class="full"><label for="cf-message">Message</label><textarea id="cf-message" maxlength="3000" required></textarea></div>
-<input type="text" id="cf-hp" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px;opacity:0">
-<div class="full"><button class="btn" type="submit">Send message</button></div>
-<p class="err full" id="cf-err" role="alert"></p>
-<p class="okmsg full" id="cf-ok" hidden>Thanks, your message has been sent. We will reply by email.</p>
-</form>
-<div><h2>Already a customer?</h2><p class="muted" style="margin-top:14px">Reply to your welcome email for price changes or help. To update your card, download invoices or cancel, use <a href="{PORTAL}">Manage my plan</a> and sign in with the email you paid with.</p>
-{f'<p class="muted">Email: <a href="mailto:{CONTACT_EMAIL}">{CONTACT_EMAIL}</a></p>' if CONTACT_EMAIL else ''}</div>
-</div></section>'''
-    write('/contact/', page('/contact/', 'Contact AiEngineered', 'Get in touch with AiEngineered about instant quote calculators. We reply by email.', body,
-          [crumbs_schema([('Home', '/'), ('Contact', '/contact/')]), {"@type": "ContactPage", "url": BASE + "/contact/", "about": {"@id": BASE + "/#org"}}]))
-    urls.append(('/contact/', '0.5'))
 
     # ---------- Terms ----------
     terms = dark_head([('Home', '/'), ('Terms', '')], 'Terms of service', f'Last updated {TODAY_LONG}') + f'''
@@ -445,28 +350,6 @@ def build():
     write('/terms/', page('/terms/', 'Terms of service | AiEngineered', 'Terms for AiEngineered instant quote calculators: what you get, price, cancelling, guide prices and which law applies.', terms))
     urls.append(('/terms/', '0.3'))
 
-    privacy = dark_head([('Home', '/'), ('Privacy', '')], 'Privacy notice', f'Last updated {TODAY_LONG}') + f'''
-<section class="sec"><div class="wrap"><div class="prose">
-<p>This notice explains how AiEngineered (a trading name of Liam Hockley, a sole trader in the United Kingdom) handles personal information. You can reach us through {CONTACT_LINE}.</p>
-<h2>Businesses that buy a calculator</h2>
-<p>We keep your name, email address, business name, town and the details on your calculator, so we can set it up, send you requests and help you. Card payments are handled by Stripe; we don’t see your full card details. We keep this while you are a customer and for up to six years afterwards for our accounts.</p>
-<h2>People who send a request through a calculator</h2>
-<p>When you send a request, your name, phone number, email, the job you picked and any notes are emailed to the business whose calculator you used. That business decides how to use them, so please check their privacy information too. We act on the business’s behalf and keep a copy of each request so we can check it was delivered and help if something goes wrong. Ask us to delete it at any time.</p>
-<h2>Messages through our contact form</h2>
-<p>We use your name, email and message to reply to you, and keep them for as long as we need to deal with your message.</p>
-<h2>Visitors to this website</h2>
-<p>This website doesn’t use advertising or tracking cookies. Our hosting provider keeps basic technical logs for security, and fonts load from Google Fonts, which receives your IP address to deliver them.</p>
-<h2>Who we share information with</h2>
-<p>Only the services we need to run AiEngineered: Stripe (payments), Vercel (hosting), n8n (sending requests and messages) and Google (email and fonts). Some of these process information outside the UK and the EU under recognised safeguards.</p>
-<h2>Your rights</h2>
-<ul><li><strong>UK:</strong> under UK GDPR you can ask to see, correct or delete your information, or object to how we use it. You can complain to the Information Commissioner’s Office (ico.org.uk).</li>
-<li><strong>Ireland and the EU:</strong> you have the same rights under the EU GDPR, and can complain to the Data Protection Commission (dataprotection.ie) or your local regulator.</li>
-<li><strong>United States:</strong> you can ask to see or delete the information we hold about you. We don’t sell personal information.</li></ul>
-<p>To use any of these rights, contact us and we will reply within one month.</p>
-</div></div></section>'''
-    write('/privacy/', page('/privacy/', 'Privacy notice | AiEngineered', 'How AiEngineered handles personal information for businesses, their customers and website visitors in the UK, Ireland and the US.', privacy))
-    urls.append(('/privacy/', '0.3'))
-
     thanks = dark_head([('Home', '/'), ('Thank you', '')], 'Payment received. Thank you.', 'Your calculator link and website code are on their way to your email now. They usually arrive within a few minutes.') + f'''
 <section class="sec"><div class="wrap"><div class="prose"><ul>
 <li>Check your spam or promotions folder if you can’t see it.</li><li>Want it on your website? Reply to that email with your website platform and we will install it for you.</li><li>Nothing after 15 minutes? Use the <a href="/contact/">contact form</a>.</li></ul>
@@ -477,24 +360,20 @@ def build():
 
     # ---------- robots, sitemap, llms.txt, vercel.json ----------
     open(os.path.join(OUT, 'robots.txt'), 'w').write(
-        'User-agent: *\nAllow: /\nDisallow: /thanks/\n\n# AI search and assistant crawlers are welcome\n' +
+        'User-agent: *\nAllow: /\n\n# AI search and assistant crawlers are welcome\n' +
         ''.join(f'User-agent: {b}\nAllow: /\n\n' for b in ['GPTBot', 'OAI-SearchBot', 'ChatGPT-User', 'ClaudeBot', 'Claude-SearchBot', 'Claude-User', 'PerplexityBot', 'Perplexity-User', 'Google-Extended', 'Bingbot', 'Applebot', 'Applebot-Extended']) +
         f'Sitemap: {BASE}/sitemap.xml\n')
     sm = '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + ''.join(
         f'  <url><loc>{BASE}{p}</loc><lastmod>{TODAY}</lastmod><priority>{pr}</priority></url>\n' for p, pr in urls) + '</urlset>\n'
     open(os.path.join(OUT, 'sitemap.xml'), 'w').write(sm)
-    llms = ['# AiEngineered', '',
-            '> AiEngineered builds instant quote calculators for trades, clinics, salons and other local businesses in the UK, Ireland and the US. Customers pick a job, see a guide price for the area, and send their details to the business by email. Price: £197 setup, then £49 a month, cancel any time. Run by Liam Hockley, a sole trader in the United Kingdom.', '',
-            '## How it works', '- A business builds a free preview with its name, town and type of business.',
-            '- If they like it, they pay £197 setup plus £49 a month through Stripe and receive their calculator link and website code by email within minutes.',
-            '- Their customers choose a job and size, see a guide price range, and send a request. The request is emailed to the business with one-tap call and WhatsApp buttons.',
-            '- Clinics, salons and similar businesses edit their own prices from a private link; trades tell AiEngineered what they charge and the price level is adjusted to match.',
-            '- Cancelling is self-serve through Stripe; the plan runs to the end of the paid month, then requests stop.', '',
-            '## Key pages', f'- [Home]({BASE}/)', f'- [Pricing]({BASE}/pricing/): £197 setup, £49 a month', f'- [FAQ]({BASE}/faq/)', f'- [All calculators]({BASE}/instant-quote-calculator/)', f'- [Contact]({BASE}/contact/)', '',
-            '## Guides'] + [f'- [{g["h1"]}]({BASE}/guides/{g["slug"]}/): {g["summary"]}' for g in GUIDES] + ['', '## Calculators by business type']
+    from site_pages import GUIDES_NEW, SECTORS, SERVICES, HOME_FAQ
+    llms = ['# AiEngineered', '', '> AiEngineered is a UK business that finds where small businesses lose customers and money, then fixes it. The free leak check asks eight questions and returns a ranked list. Fixes include a 24-hour automated front desk, online booking with deposits, quote follow-ups, reviews, repeat-customer reminders and getting found on Google and AI search.', '',
+            '## How it works', '- Find: a free eight-question check, then a person looks at the business within one working day.', '- Fix: the biggest leak first, at one fixed price agreed in writing.', '- Keep: an optional monthly plan with a short leak report. 30 days’ notice to stop.', '',
+            '## What it fixes'] + [f'- [{x["title"]}]({BASE}/{x["slug"]}/): {x["answer"]}' for x in SERVICES] + ['', '## By type of business'] + [f'- [{x["title"]}]({BASE}/for/{x["slug"]}/): {x["answer"]}' for x in SECTORS] + ['', '## Guides'] + [f'- [{x["title"]}]({BASE}/guides/{x["slug"]}/): {x["answer"]}' for x in GUIDES_NEW] + [f'- [{g["h1"]}]({BASE}/guides/{g["slug"]}/): {g["summary"]}' for g in GUIDES] + [f'- [Missed enquiry calculator]({BASE}/missed-enquiry-calculator/): works out what unanswered enquiries cost a business.', '',
+            '## Common questions'] + [f'- {q} {a}' for q, a in HOME_FAQ] + ['', '## Instant quote calculators', '£197 setup, then £49 a month, cancel any time.']
     for n in NICHES:
         llms.append(f'- [Instant quote calculator for {n["plural"]}]({BASE}/instant-quote-calculator/{n["slug"]}/): ' + ', '.join(j['name'] for j in n['jobs']))
-    llms += ['', '## Contact', f'- Contact form: {BASE}/contact/'] + ([f'- Email: {CONTACT_EMAIL}'] if CONTACT_EMAIL else []) + ['- No calls needed; everything is handled online and by email.', '']
+    llms += ['', '## Contact', f'- Contact form: {BASE}/contact/'] + ([f'- Email: {CONTACT_EMAIL}'] if CONTACT_EMAIL else []) + ['- Replies are instant. A person answers within one working day.', '']
     open(os.path.join(OUT, 'llms.txt'), 'w', encoding='utf-8').write('\n'.join(llms))
     redirects = []
     if os.environ.get('REDIRECT_VERCEL_HOST') == '1':
@@ -506,6 +385,7 @@ def build():
                     {"source": "/(.*)", "headers": [{"key": "X-Content-Type-Options", "value": "nosniff"}, {"key": "Referrer-Policy", "value": "strict-origin-when-cross-origin"},
                                                     {"key": "Strict-Transport-Security", "value": "max-age=63072000"}, {"key": "X-Frame-Options", "value": "SAMEORIGIN"}]}],
         "redirects": redirects}, indent=1))
+    assert len({p for p, _ in urls}) == len(urls), 'a page is listed twice'
     print('built', len(urls), 'indexable pages into', OUT)
     return urls
 
