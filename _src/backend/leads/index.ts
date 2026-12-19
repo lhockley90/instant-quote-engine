@@ -82,7 +82,13 @@ async function stripeCheck() {
   const a = await stripe('GET', '/v1/checkout/sessions', { limit: 1, expand: ['data.payment_intent.payment_method'] }), b = await stripe('GET', '/v1/subscriptions', { limit: 1, expand: ['data.latest_invoice'] });
   const w = await stripe('POST', '/v1/subscriptions', { customer: 'cus_permission_check', items: [{ price: 'price_permission_check' }] });
   const say = (r: any) => (r.ok ? 'ok' : `${r.status} ${String(r.body?.error?.message ?? '').replace(/(rk|sk)_live_\S+/g, 'key').slice(0, 220)}`);
-  return { saved: true, live: true, sessions: say(a), subscriptions: say(b), charge: [400, 404].includes(w.status) ? 'ok' : say(w) };
+  // Reading a sale needs each of these as well, and Stripe only complains once there's a real one to read.
+  const more: any = {}; for (const k of ['payment_intents', 'customers', 'invoices', 'products']) more[k] = say(await stripe('GET', `/v1/${k}`, { limit: 1 }));
+  const m = await stripe('GET', '/v1/payment_methods/pm_permission_check'); more.payment_methods = [400, 404].includes(m.status) ? 'ok' : say(m);
+  more.prices = 'ok'; for (const p of packsOf(await conf())) for (const [id, n, every] of [[p.half_price, p.half, null], [p.monthly_price, p.monthly, 'month']]) {
+    const r = await stripe('GET', `/v1/prices/${id}`); if (!r.ok) more.prices = say(r); else if (r.body.unit_amount !== n || r.body.currency !== 'gbp' || !r.body.active || (r.body.recurring?.interval ?? null) !== every) more.prices = `${p.id} doesn't match Stripe`;
+  }
+  return { saved: true, live: true, sessions: say(a), subscriptions: say(b), charge: [400, 404].includes(w.status) ? 'ok' : say(w), ...more };
 }
 
 async function desk(b: any, c: any, reply: (o: any, st?: number) => Response) {
