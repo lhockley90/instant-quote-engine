@@ -12,8 +12,11 @@ const hex = async (t: string) => [...new Uint8Array(await crypto.subtle.digest('
 const token = () => [...crypto.getRandomValues(new Uint8Array(32))].map(b => b.toString(16).padStart(2, '0')).join('');
 const origin = (o: string | null, c: any) => o && (o === c.site || o === c.site.replace('://', '://www.') || o === 'https://websites.aiengineered.co.uk' || /^https:\/\/aiengineered-[a-z0-9-]+-hone9\.vercel\.app$/.test(o)) ? o : c.site;
 
+// The secret's name may be in any mix of capitals. Pasted keys often pick up a space, a line break or quote marks.
+const rawKey = () => Object.entries(Deno.env.toObject()).find(([n]) => /^resend_api_key$/i.test(n.trim()))?.[1] ?? '';
+const resendKey = () => rawKey().replace(/[\s"'`]+/g, '');
 async function mail(to: string, m: any, c: any, key?: string, stop?: string) {
-  const r = await fetch('https://api.resend.com/emails', { method: 'POST', headers: { Authorization: `Bearer ${Deno.env.get('RESEND_API_KEY') ?? ''}`, 'Content-Type': 'application/json', ...(key ? { 'Idempotency-Key': key } : {}) },
+  const r = await fetch('https://api.resend.com/emails', { method: 'POST', headers: { Authorization: `Bearer ${resendKey()}`, 'Content-Type': 'application/json', ...(key ? { 'Idempotency-Key': key } : {}) },
     body: JSON.stringify({ from: c.mail_from, to, reply_to: c.reply_to, ...m, ...(stop ? { headers: { 'List-Unsubscribe': `<${stop}>`, 'List-Unsubscribe-Post': 'List-Unsubscribe=One-Click' } } : {}) }) });
   return r.ok ? null : `${r.status} ${(await r.text()).slice(0, 200)}`;
 }
@@ -87,6 +90,11 @@ Deno.serve(async (req: Request) => {
     }
     if (run) {
       if (!c.cron_key || req.headers.get('x-cron-key') !== c.cron_key) return reply({ ok: false }, 401);
+      if (run === 'check') {
+        // Says whether the key arrived and looks like one. Never returns any of it.
+        const raw = rawKey(), k = resendKey();
+        return reply({ saved: !!raw, looksRight: /^re_[A-Za-z0-9_]{20,}$/.test(k), length: k.length, tidied: raw !== k, names: Object.keys(Deno.env.toObject()).filter(n => !/^(SUPABASE_|SB_|DENO_|PATH|HOME|HOSTNAME|PORT|TMP|LANG|PWD|USER|NO_|HTTP|LD_)/.test(n)) });
+      }
       if (run === 'week') {
         const leads = await sql`select landing, count(*)::int n from ${s}.leads where created_at>now()-interval '7 days' group by 1 order by 2 desc`;
         const steps = Object.fromEntries((await sql`select step, sum(n)::int n from ${s}.steps where day>current_date-7 group by 1`).map((r: any) => [r.step, r.n]));
