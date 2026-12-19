@@ -3,6 +3,7 @@
 import json, os, shutil, sys
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), 'leak'))
 import site_pages
+from pricing import FIXES_INCLUDE, FROM
 from shell import BASE, EMAIL, TODAY, head, header
 from site_pages import FT, PROBLEMS, HOME_FAQ, SECTORS, SERVICES
 
@@ -18,7 +19,7 @@ MOVED = {**{CALC + t + '/': '/for/trades/' for t in TRADES},
          **{CALC + t + '/': '/for/clinics-dentists/' for t in ['aesthetics-clinics', 'cosmetic-dentists', 'cosmetic-surgery-clinics']},
          CALC + 'tattoo-studios/': '/for/tattoo-studios/', CALC + 'hair-salons/': '/for/salons-beauty/',
          **{CALC + t + '/': '/for/' for t in ['wedding-photographers', 'wedding-florists', 'dog-groomers', 'cake-makers', 'newborn-family-photographers']},
-         CALC: '/', '/pricing/': '/', '/faq/': '/', '/thanks/': '/', '/terms/': '/business-details/',
+         CALC: '/', '/faq/': '/', '/thanks/': '/', '/terms/': '/business-details/',
          '/guides/add-a-quote-calculator-to-your-website/': '/guides/should-you-show-prices-on-your-website/',
          '/guides/quote-calculator-vs-contact-form/': '/guides/website-visitors-but-no-enquiries/'}
 # Short addresses to say, type or put in a bio. They mark where the visitor came from, so the desk can count it.
@@ -40,7 +41,8 @@ def build():
     write('/sitemap.xml', '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + ''.join(f'  <url><loc>{BASE}{p}</loc><lastmod>{TODAY}</lastmod><priority>{pr}</priority></url>\n' for p, pr in urls) + '</urlset>\n')
     line = lambda folder, xs: [f'- [{x["title"]}]({BASE}/{folder}{x["slug"]}/): {x["answer"]}' for x in xs]
     write('/llms.txt', '\n'.join(['# AiEngineered', '', '> AiEngineered is a UK business that finds where small businesses lose customers and money, then fixes it. The free leak check asks eight questions and returns a ranked list. Fixes include a 24-hour automated front desk, online booking with deposits, quote follow-ups, reviews, repeat-customer reminders and getting found on Google and AI search.', '',
-        '## How it works', '- Find: a free eight-question check, then a person looks at the business within one working day.', '- Fix: the biggest leak first, at one fixed price agreed in writing.', '- Keep: an optional monthly plan with a short leak report. 30 days’ notice to stop.', '',
+        '## How it works', '- Find: a free eight-question check, then a person looks at the business within one working day.', f'- Fix: the biggest leak first, at one fixed price agreed in writing. One fix starts at {FROM}. Larger businesses cost more.', '- Keep: an optional monthly plan with a short leak report. 30 days’ notice to stop.', '',
+        '## Prices', f'- One fix starts at {FROM}. Setup covers building it, connecting it and testing it. The monthly fee covers hosting, small changes, repairs, a report and help. Details: {BASE}/pricing/', *[f'- {n}: ' + '; '.join(xs) for n, _, xs in FIXES_INCLUDE], '',
         '## What it fixes', *line('', SERVICES), '', '## By type of business', *line('for/', SECTORS), '', '## Problems it fixes', *line('guides/', PROBLEMS), f'- [Missed enquiry calculator]({BASE}/missed-enquiry-calculator/): works out what unanswered enquiries cost a business.', '',
         '## Common questions', *[f'- {q} {a}' for q, a in HOME_FAQ], '', '## Contact', f'- Contact form: {BASE}/contact/', f'- Email: {EMAIL}', '- Replies are instant. A person answers within one working day.', '']))
     redirects = []

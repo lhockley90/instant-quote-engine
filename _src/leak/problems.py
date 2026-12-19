@@ -2,9 +2,10 @@
 # They sell the fix: no templates, scripts or how-to steps. Figures are worked sums or linked to their source.
 ICO = 'https://ico.org.uk/for-organisations/direct-marketing-and-privacy-and-electronic-communications/guide-to-pecr/electronic-and-telephone-marketing/electronic-mail-marketing/'
 CALC = '<a href="/missed-enquiry-calculator/">Put your own numbers in</a>.'
+from pricing import FROM
 def T(a, b, rows): return f'<table class="stack"><thead><tr><th>{a}</th><th>{b}</th></tr></thead><tbody>' + ''.join(f'<tr><td>{x}</td><td>{y}</td></tr>' for x, y in rows) + '</tbody></table>'
 def U(*xs): return '<ul>' + ''.join(f'<li><strong>{a}</strong> {b}</li>' for a, b in xs) + '</ul>'
-PRICE = '<p>You get one fixed price in writing before anything starts, and you see it working before your customers do.</p>'
+PRICE = f'<h2>What you pay</h2><p>One fix starts at {FROM}. You get your exact price in writing before anything starts, and you see it working before your customers do. <a href="/pricing/">See what’s included</a>.</p>'
 
 GENERAL = [
 dict(slug='make-more-money-in-your-business', title='How to make more money in your business from the customers you already get', short='Not making enough money',

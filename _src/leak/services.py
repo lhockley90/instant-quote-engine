@@ -1,3 +1,4 @@
+from pricing import FROM
 SERVICES = [
 dict(slug='ai-receptionist', name='24-hour front desk', title='AI receptionist for small businesses: a front desk that answers day and night', desc='A 24-hour automated front desk for UK small businesses. It answers website enquiries in seconds, books people in and follows up the ones who go quiet.',
  answer='An AI receptionist is an automated front desk. It answers enquiries straight away, offers times or prices, takes the customer’s details and passes anything unusual to a person. Ours covers your website first. Phone calls and social media messages can be added if you need them.',
@@ -16,7 +17,7 @@ dict(slug='ai-receptionist', name='24-hour front desk', title='AI receptionist f
 <p>A good receptionist does plenty this can't, such as calming a worried customer. If you have one, the front desk covers the hours and messages they can't get to.</p>
 <h2>You can test ours now</h2>
 <p>This website runs on one. Leave an email address below and time the reply, or tap "Ask a question" at the top of the page.</p>''',
- faqs=[('How much does an AI receptionist cost?','You get one fixed setup price in writing, plus a monthly fee to keep it running. It depends on what it needs to connect to, so we quote after a free check.'),('Does it work with my existing website?','Usually, yes. It can also run from a link in your social media bio if you don’t have a website.'),('What happens if it gets something wrong?','It only uses answers you’ve approved, so it can’t make up a price. You can read what it sends and change the wording at any time.')]),
+ faqs=[('How much does an AI receptionist cost?',f'Ours starts at {FROM} to keep it running. Larger businesses cost more, because there’s more to connect. You get your exact price in writing before anything starts.'),('Does it work with my existing website?','Usually, yes. It can also run from a link in your social media bio if you don’t have a website.'),('What happens if it gets something wrong?','It only uses answers you’ve approved, so it can’t make up a price. You can read what it sends and change the wording at any time.')]),
 dict(slug='online-booking-deposits', name='Booking and deposits', title='Online booking with deposits for small businesses', desc='Let customers pick a free time, pay a deposit and get a reminder, without a phone call. Online booking set up for UK small businesses.',
  answer='Customers pick a time that’s really free, pay a small deposit to hold it, and get a reminder before they come. It goes straight into your calendar, so you stop swapping messages about dates and have fewer empty slots.',
  body='''

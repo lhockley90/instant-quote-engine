@@ -3,6 +3,8 @@ import os, re, sys
 sys.path.insert(0, os.path.dirname(__file__))
 from shell import *
 from problems import GENERAL, TRADE, PROBLEMS
+import pricing
+from pricing import FROM, MONTHLY, SETUP
 from sectors import SECTORS
 from services import SERVICES
 
@@ -41,7 +43,7 @@ FIXES = [('found','Get found','Show up on Google, on Maps and when people ask AI
 KINDS = [('clinic','Clinic','Clinic or dentist'),('salon','Salon','Salon or beauty business'),('tattoo','Tattoo','Tattoo or piercing studio'),('trade','Trade','Trade or home service'),('venue','Venue','Venue or restaurant'),('firm','Firm','Professional firm'),('shop','Shop','Shop or online store'),('other','Other','Different kind of business')]
 HOME_FAQ = [('What does AiEngineered do?', 'We find where a business loses customers and money, then fix it. That could mean getting found on Google, answering enquiries in seconds, taking bookings and deposits, following up quotes or bringing past customers back.'),
  ('How do I find out where my business is losing money?', 'Follow a customer from finding you to coming back, and ask what happens at each step. Wherever the answer is “nothing” or “I don’t know”, you have a leak. Our free check asks those eight questions and puts the answers in order.'),
- ('What does it cost?', 'The check is free. If you want a leak fixed, you get one fixed setup price in writing before anything starts, plus a monthly fee if there’s something to keep running. It depends on the leak, so we quote after looking at your business.'),
+ ('What does it cost?', f'The check is free. One fix starts at {FROM} to keep it running. That covers the setup, hosting, small changes, repairs and a monthly report. Larger businesses cost more, and you get your exact price in writing before anything starts.'),
  ('Do I need a new website?', 'No. Most fixes can be added to the site you have, or run from a link in your social media bio. If your site is the leak, we’ll say so.'),
  ('How fast are the replies?', 'Website enquiries get an automatic reply in seconds, day or night. Phone calls and social media messages are only covered if we set those up for you.'),
  ('Will it sound like a robot?', 'You agree the wording first, so it sounds like you. It tells people it’s automated, and anything it can’t answer comes to you.'),
@@ -77,8 +79,9 @@ def home(guides, bing=''):
   <div id="fixList">{fixes}</div></div></section>
 <section id="how"><div class="wrap"><h2>Find it, fix it, keep it fixed</h2><ol class="steps">
   <li>{step_svg(1, [141])}<h3>Find</h3><p>You answer eight questions. We look at how customers find you, reach you and what happens next.</p><b>Free</b></li>
-  <li>{step_svg(0, [141])}<h3>Fix</h3><p>We fix the biggest leak first. You see it working before it goes live, and you can stop there.</p><b>One fixed price, agreed in writing first</b></li>
-  <li>{step_svg(0, [61, 141, 221])}<h3>Keep</h3><p>We keep it running and send you a short leak report each month, so you can see what it caught and what to fix next.</p><b>Monthly, with 30 days’ notice to stop</b></li></ol></div></section>
+  <li>{step_svg(0, [141])}<h3>Fix</h3><p>We fix the biggest leak first. You see it working before it goes live, and you can stop there.</p><b>From £{SETUP}, agreed in writing first</b></li>
+  <li>{step_svg(0, [61, 141, 221])}<h3>Keep</h3><p>We keep it running and send you a short leak report each month, so you can see what it caught and what to fix next.</p><b>From £{MONTHLY} a month, with 30 days’ notice to stop</b></li></ol></div></section>
+<section id="price"><div class="wrap"><h2>What it costs</h2><p class="lede">One fixed price for one fix, agreed in writing before we start. Here’s what it covers.</p>{pricing.card()}<p class="more">Larger businesses cost more, because there’s more to connect. <a href="/pricing/">See what each fix includes</a></p></div></section>
 <section id="for"><div class="wrap"><h2>Made for how you work</h2><p class="lede">Every trade leaks in a different place. Here’s where to look in yours.</p>{links([(f'/for/{s["slug"]}/', s['name'], LINES[s['kind']]) for s in SECTORS], True)}</div></section>
 <section id="promises" style="background:var(--panel)"><div class="wrap"><h2>What you can hold us to</h2><dl class="vows">{''.join(f'<div><dt>{a}</dt><dd>{b}</dd></div>' for a, b in PROMISES)}</dl></div></section>
 <section id="questions"><div class="wrap two"><div><h2>Questions people ask first</h2><p class="lede">Can’t see yours? The front desk answers straight away, day or night.</p><button class="btn ghost" type="button" data-desk style="margin-top:24px">Ask the front desk</button></div><div id="faq">{details(HOME_FAQ)}</div></div></section>
@@ -89,19 +92,19 @@ def home(guides, bing=''):
              {"@type": "OfferCatalog", "name": "What we fix", "itemListElement": [{"@type": "Offer", "itemOffered": {"@type": "Service", "name": s['name'], "url": f"{BASE}/{s['slug']}/", "provider": {"@id": BASE + "/#org"}}} for s in SERVICES]}, faq_ld(HOME_FAQ)]
     return head('/', 'Where is your business losing money? Free leak check', desc, graph, kind='website', extra=bing) + '\n<body>\n' + header('/') + body + FT(guides, ('lead', 'home'))
 
-def article(path, trail, title, desc, answer, body, faqs, guides, schema, kind='', aside='', label='Short answer', after='', ask_title='Want us to check yours?', sell=False):
+def article(path, trail, title, desc, answer, body, faqs, guides, schema, kind='', aside='', label='Short answer', after='', ask_title='Want us to check yours?', sell=False, sell_label='Get this fixed'):
     cr = crumbs([('Home', '/')] + [(n, p or path) for n, p in trail])
     return head(path, title, desc, [cr] + schema + ([faq_ld(faqs)] if faqs else [])) + f'''
 <body{f' data-kind="{kind}"' if kind else ''}>
 {header(path)}<main id="main">
 <section class="top2" id="top" data-nobar><div class="wrap">{crumb([('Home', '/')] + trail)}<h1 style="max-width:24ch">{e(title)}</h1>
 <div class="answer"><p><b>{label}</b>{answer}</p></div>
-<div class="acts">{'<a class="btn" href="#ask">Get this fixed</a>' if sell else ''}<a class="btn{' ghost' if sell else ''}" href="/{f'?k={kind}' if kind else ''}#top">{'Check my business' if sell else 'Take the free check'}</a>{'' if sell else '<button class="btn ghost" type="button" data-desk>Ask a question</button>'}</div>
+<div class="acts">{f'<a class="btn" href="#ask">{sell_label}</a>' if sell else ''}<a class="btn{' ghost' if sell else ''}" href="/{f'?k={kind}' if kind else ''}#top">{'Check my business' if sell else 'Take the free check'}</a>{'' if sell else '<button class="btn ghost" type="button" data-desk>Ask a question</button>'}</div>
 <p class="meta">By AiEngineered. Updated {TODAY_LONG}.</p></div></section>
 <section class="prose"><div class="wrap cols2"><article>{stack(curl(body))}</article>{aside}</div></section>
 {after}
 <section id="questions" style="background:var(--bg)"><div class="wrap two"><div><h2>Common questions</h2></div><div>{details(faqs)}</div></div></section>
-{ask('Want this fixed?', 'Leave an email address or mobile number. You get a reply in seconds, then tell us where to look and we’ll send you a fixed price within one working day.', 'Get my fixed price') if sell else ask(ask_title)}</main>''' + FT(guides)
+{ask('Want this fixed?', 'Leave an email address or mobile number. You get a reply in seconds, then tell us where to look and we’ll send you a fixed price within one working day. One fix starts at ' + FROM + '.', 'Get my fixed price') if sell else ask(ask_title)}</main>''' + FT(guides)
 
 def build_new(write, bing=''):
     """write(path, html). Returns [(path, priority)] for the sitemap."""
@@ -122,6 +125,14 @@ def build_new(write, bing=''):
         body = '<h2>Where it usually leaks</h2>' + ''.join(f'<div class="leakrow"><h3>{e(a)}</h3><div><p>{e(b)}</p><p><b>The fix:</b> {e(c)}</p></div></div>' for a, b, c in s['leaks']) + f'<h2>What to be careful with</h2><p>{s["care"]}</p><h2>Where to start</h2><p>Take the <a href="/?k={s["kind"]}#top">free leak check</a>. It already knows your type of business, so the questions and the demos use your kind of customer, prices and messages. You get a list in order, with the one closest to a sale first.</p>'
         sc = [{"@type": "Service", "name": s['title'], "serviceType": "Business leak check and fixes", "description": s['desc'], "url": BASE + p, "provider": {"@id": BASE + "/#org"}, "areaServed": {"@type": "Country", "name": "United Kingdom"}, "audience": {"@type": "BusinessAudience", "name": s['name']}}]
         write(p, article(p, [('Who it’s for', '/for/'), (s['name'], '')], s['title'], s['desc'], s['answer'], body, s['faqs'], G, sc, kind=s['kind'], ask_title='Find out where yours leaks', aside=related([(f'/{x}/', svc[x]['name'], svc[x]['desc'].split('. ')[0] + '.') for x in sv] + [(f'/guides/{g["slug"]}/', g['short'], 'What it costs you, and what we set up.') for g in TRADE if g.get('kind') == s['kind']], 'What we’d fix'))); urls.append((p, '0.9'))
+    # Prices
+    p = '/pricing/'; home_to = lambda h: f'/{h}/'
+    body = ('<h2 style="margin-top:0">What you’re paying for</h2>' + pricing.card() + '<h2>What each fix includes</h2><p>Pick the one that’s costing you most, or let us tell you which it is.</p>'
+            + ''.join(f'<div class="leakrow"><h3>{e(n)}</h3><div>{pricing.li(xs)}<p><a href="{home_to(h)}">More about this</a></p></div></div>' for n, h, xs in pricing.FIXES_INCLUDE)
+            + '<h2>What isn’t included</h2><p>If any of these apply to you, we’ll tell you the cost before you agree to anything.</p><ul>' + ''.join(f'<li>{x}</li>' for x in pricing.EXTRAS) + '</ul>'
+            + f'<h2>How to get your exact price</h2><ol><li>Leave an email address or mobile number below.</li><li>Tell us where to look: your website, Instagram or Facebook page.</li><li>We look at your business and send you a fixed price within one working day.</li></ol>')
+    sc = [{"@type": "Service", "name": "Business leak fixes", "description": "One fix for a small business, set up and kept running.", "url": BASE + p, "provider": {"@id": BASE + "/#org"}, "areaServed": {"@type": "Country", "name": "United Kingdom"}, "offers": {**pricing.OFFER, "url": BASE + p}}]
+    write(p, article(p, [('Prices', '')], 'What it costs, and what you get', f'One fix starts at {FROM}. See exactly what the setup and the monthly fee include, what each fix does and what costs extra.', f'One fix starts at {FROM} to keep it running. The check is free. You get your exact price in writing first, and nothing starts until you’ve agreed it.', body, pricing.PRICE_FAQ, G, sc, label='In short', sell=True, sell_label='Get my fixed price', aside=related([('/#top', 'Take the free check', 'Eight questions. You get your leaks in order.'), ('/missed-enquiry-calculator/', 'Missed enquiry calculator', 'See what unanswered enquiries cost you.'), ('/guides/', 'Common problems', 'Find the one that sounds like you.')], 'Not sure which fix you need?'))); urls.append((p, '0.9'))
     # Lists
     def listing(p, trail, title, desc, lede, items, extra=''):
         write(p, head(p, title, desc, [crumbs([('Home', '/'), (trail, p)]), {"@type": "CollectionPage", "url": BASE + p, "name": title, "isPartOf": {"@id": BASE + "/#site"}}], kind='website') + f'<body>{header(p)}<main id="main"><section class="top2" id="top" data-nobar><div class="wrap">{crumb([("Home", "/"), (trail, "")])}<h1>{e(title)}</h1><p class="lede">{lede}</p>{links(items, True)}{extra}</div></section>{ask()}</main>' + FT(G)); urls.append((p, '0.7'))
