@@ -17,3 +17,29 @@ assert.equal(rank(A)[0].leak, 'Enquiries wait for a reply'); console.log('logic 
   for (const k in want) if (cleanFrom(k) !== want[k] && k !== 'com.google.android.gm') throw new Error(`${k}: ${cleanFrom(k)}`);
   const w = weekEmail({ leads: [], steps: {}, pages: [], waiting: 0, from: [{ path: 'instagram', n: 4 }] }, { site: 'https://x', legal_line: '' }); if (!/instagram/.test(w.html)) throw new Error('week');
   console.log('source tests pass'); }
+{ const { form, pounds, jobFrom, finish, recheck } = await import('./pay.js'); const { paidEmail } = await import('./logic.js');
+  const packs = [{ id: 'one-small', name: 'One fix', half: 14750, monthly: 3900, half_price: 'price_h', monthly_price: 'price_m' }], P = packs[0];
+  assert.equal(pounds(14750), '£147.50'); assert.equal(pounds(75000), '£750'); assert.equal(pounds(150000), '£1,500');
+  assert.equal(new URLSearchParams(form({ a: 1, items: [{ price: 'p' }], m: { x: true, y: null } })).toString(), 'a=1&items%5B0%5D%5Bprice%5D=p&m%5Bx%5D=true');
+  const S = { id: 'cs_live_abcdefghij', created: 1797684264, payment_status: 'paid', metadata: { offer: 'aie-fix', pack: 'one-small' }, customer: 'cus_1', customer_details: { email: 'Sam@X.com', name: 'Sam', business_name: 'Sam\nCuts' }, payment_intent: { payment_method: { id: 'pm_1', card: { last4: '4242' } } } };
+  const J = jobFrom(S, packs); assert.deepEqual([J.customer, J.method, J.card, J.email, J.business], ['cus_1', 'pm_1', '4242', 'sam@x.com', 'Sam Cuts']);
+  assert.equal(jobFrom({ ...S, payment_status: 'unpaid' }, packs), null); assert.equal(jobFrom({ ...S, metadata: { client: 'garry_rise' } }, packs), null); assert.equal(jobFrom({ ...S, metadata: { offer: 'aie-fix', pack: 'x' } }, packs), null);
+  // A pretend Stripe that honours idempotency keys and counts real charges
+  const stripe = (mode = 'ok') => { const subs = [], keys = {}, log = { charges: 0, posts: [] };
+    const api = async (m, p, q, key) => {
+      if (mode === 'down') return { ok: false, status: 500, body: {} }; if (mode === 'perm') return { ok: false, status: 403, body: { error: { message: 'needs rak_subscription_write' } } };
+      if (m === 'GET' && p === '/v1/subscriptions') return { ok: true, status: 200, body: { data: mode === 'blind' ? [] : subs } };
+      if (m === 'GET') return { ok: true, status: 200, body: subs.find(x => p.endsWith(x.id)) };
+      log.posts.push({ q, key }); if (keys[key]) return { ok: true, status: 200, body: keys[key] };
+      const x = { id: 'sub_' + (subs.length + 1), status: mode === 'auth' ? 'incomplete' : 'active', metadata: q.metadata, latest_invoice: { hosted_invoice_url: 'https://invoice.stripe.com/i/1' } };
+      if (x.status === 'active') log.charges++; subs.push(x); return { ok: true, status: 200, body: (keys[key] = x) }; };
+    return { api, subs, log }; };
+  let s = stripe(); assert.deepEqual(await finish(J, P, s.api), { status: 'done', subscription: 'sub_1' }); assert.equal((await finish(J, P, s.api)).status, 'done'); assert.equal(s.log.charges, 1); assert.equal(s.log.posts.length, 1);
+  const q = s.log.posts[0].q; assert.deepEqual([q.items, q.add_invoice_items, q.off_session, q.payment_behavior], [[{ price: 'price_m' }], [{ price: 'price_h' }], true, 'allow_incomplete']);
+  s = stripe('blind'); await Promise.all([finish(J, P, s.api), finish(J, P, s.api), finish(J, P, s.api)]); assert.equal(s.log.charges, 1, 'pressed three times at once, charged once');
+  s = stripe('auth'); const a = await finish(J, P, s.api); assert.equal(a.status, 'needs_card'); assert.match(a.link, /^https:\/\/invoice/); assert.equal((await finish(J, P, s.api)).subscription, 'sub_1'); assert.equal(s.log.posts.length, 1);
+  s.subs[0].status = 'active'; assert.equal((await recheck({ ...J, subscription: 'sub_1' }, s.api)).status, 'done'); s.subs[0].status = 'incomplete_expired'; assert.equal((await recheck({ ...J, subscription: 'sub_1' }, s.api)).status, 'building');
+  await finish(J, P, s.api); assert.notEqual(s.log.posts[0].key, s.log.posts[1].key, 'a fresh try after the first one ran out');
+  assert.equal((await finish(J, P, stripe('down').api)).status, 'building'); assert.match((await finish(J, P, stripe('perm').api)).error, /permission/); assert.match((await finish({ ...J, method: null }, P, stripe().api)).error, /new link/);
+  const e = paidEmail({ ...J, name: '<b>Sam' }, P, C); assert(/£186\.50/.test(e.html) && /£147\.50/.test(e.html) && /£39 a month/.test(e.html) && !/<b>Sam/.test(e.html) && !/undefined|null/.test(e.html + e.subject + e.text));
+  console.log('payment tests pass'); }

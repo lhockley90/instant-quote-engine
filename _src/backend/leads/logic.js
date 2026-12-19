@@ -1,4 +1,5 @@
 // Pure logic, so it can be tested without sending anything.
+import { pounds } from './pay.js';
 export const LEAKS = [
   ["People nearby can't find you", 'your Google profile, search pages and the details AI tools look for', 5],
   ['No way to enquire out of hours', 'an enquiry form, instant price guide or chat that never closes', 2],
@@ -58,6 +59,11 @@ ${btn(desk, l.email ? 'Reply as hello@' : 'Open this lead')}${l.phone ? `<p><a h
   if (kind === 'chase1') return out('Did your leak list make sense?', `<p>${hi}, just checking you saw the list for ${b}.</p>${t ? `<p>If you only fix one thing, make it this: ${low(t.leak)}.</p>` : ''}<p>One fix starts at £295, then £39 a month, and <a href="${c.site}/pricing/">this is what you get</a>. Want your exact price? Reply with your business name and we'll send one within one working day.</p>`);
   if (kind === 'chase2') return out('Last one from us', `<p>${hi}, we won't keep messaging. Your leak list still stands, and you can reply to this whenever you're ready.</p>`);
   return out('Time to check for leaks again', `<p>${hi}, you asked us to remind you to check ${b} again after 30 days.</p><p>It's the same eight questions.</p>${btn(c.site + '/', 'Check again')}`);
+}
+// Goes to the customer when the second half has been taken, so nobody is surprised by their bank statement.
+export function paidEmail(j, p, c) {
+  const body = `<p>Hi${j.name ? ' ' + esc(j.name.split(' ')[0]) : ''}, thanks for telling us you're happy. Here's what we've taken from your card${j.card ? ` ending ${esc(j.card)}` : ''} today:</p><ul><li>The second half of your setup: ${pounds(p.half)}</li><li>Your first month: ${pounds(p.monthly)}</li></ul><p><b>Total: ${pounds(p.half + p.monthly)}</b></p><p>From now on it's ${pounds(p.monthly)} a month on the same date. That covers hosting, small changes, repairs, a short monthly report and help. To stop, reply to this email and give 30 days' notice.</p>`, foot = esc(c.legal_line);
+  return { subject: `Paid in full, and your monthly plan has started`, html: shell(body, foot), text: text(body) + '\n\n' + text(foot) };
 }
 // A mobile number gets no automatic messages: the alert tells the owner to write to them.
 export function plan(d, now = Date.now()) {

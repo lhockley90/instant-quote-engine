@@ -1,6 +1,7 @@
 // AiEngineered lead desk. Nothing private lives in this code: addresses, the phone number and keys are in the database or in function secrets.
 import postgres from 'npm:postgres@3.4.5';
-import { parse, parseMore, email, plan, rank, isId, cleanPath, cleanFrom, loginEmail, replyEmail, weekEmail, intl, showPhone, KINDS, STEPS } from './logic.js';
+import { parse, parseMore, email, plan, rank, isId, cleanPath, cleanFrom, loginEmail, replyEmail, weekEmail, paidEmail, intl, showPhone, KINDS, STEPS } from './logic.js';
+import { form, jobFrom, finish, recheck, isSession } from './pay.js';
 const sql = postgres(Deno.env.get('SUPABASE_DB_URL')!, { prepare: false, max: 4 });
 const s = sql('aiengineered');
 let cfg: any = null, cfgAt = 0;
@@ -35,6 +36,55 @@ async function push(l: any, done: boolean) {
   try { await fetch('https://ntfy.sh/', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ topic: c.ntfy_topic, title: done ? 'Wants a fixed price' : l.question ? 'New question' : 'New lead', message: (what ? what.charAt(0).toUpperCase() + what.slice(1) + '. ' : '') + 'Tap to open your desk.', priority: done ? 5 : 4, tags: [done ? 'moneybag' : 'droplet'], click: `${c.site}/desk/` }) }); } catch { /* the email alert still goes */ }
 }
 
+async function ping(title: string, message: string, tag: string) {
+  const c = await conf(); if (!c.ntfy_topic) return;
+  try { await fetch('https://ntfy.sh/', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ topic: c.ntfy_topic, title, message, priority: 5, tags: [tag], click: `${c.site}/desk/#pay` }) }); } catch { /* the desk still shows it */ }
+}
+
+// Stripe. The key is a function secret, in any mix of capitals, and only a live key counts.
+const rawStripe = () => Object.entries(Deno.env.toObject()).find(([n]) => /^stripe(_secret|_api|_restricted|_live)*_?key$/i.test(n.trim()))?.[1] ?? '';
+const stripeKey = () => rawStripe().replace(/[\s"'`]+/g, '');
+const payReady = () => /^(rk|sk)_live_[A-Za-z0-9_]{20,}$/.test(stripeKey());
+async function stripe(method: string, path: string, params: any = {}, key?: string) {
+  const q = new URLSearchParams(form(params)).toString(), get = method === 'GET';
+  const r = await fetch(`https://api.stripe.com${path}${get && q ? '?' + q : ''}`, { method, signal: AbortSignal.timeout(25000),
+    headers: { Authorization: `Bearer ${stripeKey()}`, ...(get ? {} : { 'Content-Type': 'application/x-www-form-urlencoded' }), ...(key ? { 'Idempotency-Key': key } : {}) }, ...(get ? {} : { body: q }) });
+  return { ok: r.ok, status: r.status, body: await r.json().catch(() => ({})) };
+}
+const packsOf = (c: any) => { try { return JSON.parse(c.packs || '[]'); } catch { return []; } };
+async function settle(j: any, x: any, c: any) {
+  const p = packsOf(c).find((k: any) => k.id === j.pack);
+  const [was] = await sql`update ${s}.jobs set status=${x.status}, subscription=${x.subscription ?? j.subscription ?? null}, link=${x.link ?? null}, error=${x.error ?? null}, done_at=${x.status === 'done' ? new Date() : null}
+    where session=${j.session} and status<>'done' returning session`;
+  if (!was || x.status !== 'done') return;
+  if (j.email && p) { const error = await mail(j.email, paidEmail(j, p, c), c, `${j.session}-paid`); if (error) console.error('paid email', error); }
+  await ping('Paid in full', 'The second half has been taken and the monthly plan has started.', 'white_check_mark');
+}
+// Looks for first halves paid since last time, and for customers who've now approved a payment their bank stopped.
+async function syncJobs(c: any) {
+  const r = await stripe('GET', '/v1/checkout/sessions', { limit: 100, status: 'complete', expand: ['data.payment_intent.payment_method'] });
+  if (!r.ok) return `${r.status} ${String(r.body?.error?.message ?? '').slice(0, 200)}`;
+  let fresh = 0;
+  for (const x of r.body.data) {
+    const j: any = jobFrom(x, packsOf(c)); if (!j) continue;
+    const [added] = await sql`insert into ${s}.jobs ${sql(j)} on conflict(session) do nothing returning session`;
+    if (added) { fresh++; if (j.email) await sql`update ${s}.leads set status='won', last_contact=now() where email=${j.email} and status<>'won'`; }
+  }
+  if (fresh) await ping('First half paid', fresh > 1 ? `${fresh} customers have paid. Open your desk.` : 'A customer has paid the first half. Open your desk.', 'moneybag');
+  for (const j of await sql`select * from ${s}.jobs where status='needs_card' and subscription is not null limit 20`) { const x = await recheck(j, stripe); if (x && x.status !== 'needs_card') await settle(j, x, c); }
+  return null;
+}
+
+// Says whether the Stripe key works, without returning any of it. The last test names a customer that doesn't exist, so it can't charge anyone:
+// a key with permission gets "no such customer" (400 or 404), and a key without it gets 403.
+async function stripeCheck() {
+  if (!rawStripe()) return { saved: false }; if (!payReady()) return { saved: true, live: false, starts: stripeKey().slice(0, 8) };
+  const a = await stripe('GET', '/v1/checkout/sessions', { limit: 1, expand: ['data.payment_intent.payment_method'] }), b = await stripe('GET', '/v1/subscriptions', { limit: 1, expand: ['data.latest_invoice'] });
+  const w = await stripe('POST', '/v1/subscriptions', { customer: 'cus_permission_check', items: [{ price: 'price_permission_check' }] });
+  const say = (r: any) => (r.ok ? 'ok' : `${r.status} ${String(r.body?.error?.message ?? '').replace(/(rk|sk)_live_\S+/g, 'key').slice(0, 220)}`);
+  return { saved: true, live: true, sessions: say(a), subscriptions: say(b), charge: [400, 404].includes(w.status) ? 'ok' : say(w) };
+}
+
 async function desk(b: any, c: any, reply: (o: any, st?: number) => Response) {
   if (b.desk === 'login') {
     const [{ n }] = await sql`select count(*)::int n from ${s}.sessions where kind='link' and created_at>now()-interval '1 hour'`;
@@ -59,8 +109,23 @@ async function desk(b: any, c: any, reply: (o: any, st?: number) => Response) {
     const steps = await sql`select step, sum(n)::int n from ${s}.steps where day>current_date-30 group by 1`;
     const pages = await sql`select path, sum(n)::int n from ${s}.steps where day>current_date-30 and step='view' group by 1 order by 2 desc limit 12`;
     const from = await sql`select path, sum(n)::int n from ${s}.steps where day>current_date-30 and step='from' group by 1 order by 2 desc limit 12`;
-    return reply({ ok: true, leads, steps, pages, from });
+    let payError: string | null = null; if (payReady()) { try { payError = await syncJobs(c); } catch (e) { payError = String(e).slice(0, 200); } }
+    const jobs = await sql`select session,pack,paid_at,email,phone,name,business,card,customer,status,link,error,done_at from ${s}.jobs where status<>'dropped' order by status='done', paid_at desc limit 200`;
+    return reply({ ok: true, leads, steps, pages, from, pay: { ready: payReady(), error: payError, jobs, packs: packsOf(c).map((p: any) => ({ id: p.id, size: p.size, name: p.name, half: p.half, monthly: p.monthly, url: p.url })) } });
   }
+  if (b.desk === 'finish') {
+    if (!isSession(b.id)) return reply({ ok: false }, 400);
+    if (!payReady()) return reply({ ok: false, why: 'Add your Stripe key first.' }, 400);
+    // Only one press gets through at a time. One that never came back can be tried again after two minutes, and Stripe still won't charge twice.
+    const [j] = await sql`update ${s}.jobs set status='charging', charging_at=now() where session=${b.id} and (status in('building','needs_card') or (status='charging' and charging_at<now()-interval '2 minutes')) returning *`;
+    if (!j) return reply({ ok: false, why: 'That payment is already going through. Refresh in a minute.' }, 409);
+    const p = packsOf(c).find((k: any) => k.id === j.pack); let x: any;
+    try { x = p ? await finish(j, p, stripe) : { status: 'building', error: 'This price is no longer set up.' }; }
+    catch { x = { status: 'building', error: 'We lost touch with Stripe. Press the button again. It checks first, so it can\u2019t charge twice.' }; }
+    await settle(j, x, c);
+    return reply({ ok: true, status: x.status, error: x.error ?? null });
+  }
+  if (b.desk === 'drop') { if (!isSession(b.id)) return reply({ ok: false }, 400); await sql`update ${s}.jobs set status='dropped' where session=${b.id} and status='building'`; return reply({ ok: true }); }
   if (!isId(b.id)) return reply({ ok: false }, 400);
   if (b.desk === 'status' && ['new', 'talking', 'quoted', 'won', 'lost'].includes(b.status)) { await sql`update ${s}.leads set status=${b.status}, last_contact=now() where id=${b.id}`; return reply({ ok: true }); }
   if (b.desk === 'stop') { await sql`update ${s}.leads set stopped=true where id=${b.id}`; return reply({ ok: true }); }
@@ -94,7 +159,7 @@ Deno.serve(async (req: Request) => {
       if (run === 'check') {
         // Says whether the key arrived and looks like one. Never returns any of it.
         const raw = rawKey(), k = resendKey();
-        return reply({ saved: !!raw, looksRight: /^re_[A-Za-z0-9_]{20,}$/.test(k), length: k.length, tidied: raw !== k, names: Object.keys(Deno.env.toObject()).filter(n => !/^(SUPABASE_|SB_|DENO_|PATH|HOME|HOSTNAME|PORT|TMP|LANG|PWD|USER|NO_|HTTP|LD_)/.test(n)) });
+        return reply({ saved: !!raw, looksRight: /^re_[A-Za-z0-9_]{20,}$/.test(k), length: k.length, tidied: raw !== k, stripe: await stripeCheck(), names: Object.keys(Deno.env.toObject()).filter(n => !/^(SUPABASE_|SB_|DENO_|PATH|HOME|HOSTNAME|PORT|TMP|LANG|PWD|USER|NO_|HTTP|LD_)/.test(n)) });
       }
       if (run === 'week') {
         const leads = await sql`select landing, count(*)::int n from ${s}.leads where created_at>now()-interval '7 days' group by 1 order by 2 desc`;
@@ -109,6 +174,7 @@ Deno.serve(async (req: Request) => {
       const due = await sql`select l.*, m.kind as mkind from ${s}.messages m join ${s}.leads l on l.id=m.lead_id
         where m.sent_at is null and m.tries<12 and m.due_at<=now()-interval '1 minute' and m.due_at>now()-interval '3 days'
         and (not l.stopped or m.kind in('alert','details')) and (m.kind not like 'chase%' or l.status='new') order by m.due_at limit 40`;
+      if (payReady()) { try { const e = await syncJobs(c); if (e) console.error('stripe', e); } catch (e) { console.error('stripe', e); } }
       let n = 0; for (const l of due) if (await send(l, l.mkind, self)) n++;
       return reply({ due: due.length, sent: n });
     }

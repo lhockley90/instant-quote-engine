@@ -15,7 +15,7 @@ FIXES_INCLUDE = [
 ]
 PRICE_FAQ = [
  ('Why does it say “from”?', f'£{SETUP} is for one fix in a small business, such as a salon, a studio or a sole trader. Clinics, venues and firms usually cost more because there’s more to connect. You get your exact price in writing before anything starts, and it doesn’t change halfway through.'),
- ('When do I pay?', 'Half before we start and half when it goes live. The monthly fee starts when it goes live.'),
+ ('When do I pay?', 'Half before we start. Once you’ve told us you’re happy, the other half and your first month come off the same card. After that it’s monthly. Nothing is taken in between.'),
  ('What if I need more than one fix?', 'Two fixes together cost less than buying them separately, and there’s a set price for everything. We’ll still start with the one that’s costing you most.'),
  ('What happens if I stop the monthly plan?', 'Give 30 days’ notice and it ends. The automatic parts switch off. Your domain, your content and your customer list stay yours.'),
  ('Is there a contract?', 'You agree the price and what’s included in writing, and there’s no long tie-in. The monthly plan runs until you give 30 days’ notice.'),

@@ -4,7 +4,7 @@ BASE = os.environ.get('SITE_BASE', 'https://aiengineered.co.uk').rstrip('/')
 EMAIL = 'hello@aiengineered.co.uk'
 ADDRESS = os.environ.get('BUSINESS_ADDRESS', '')   # must be set before launch: UK sites have to show one
 OWNER = 'Liam Hockley'                              # legal notices only, never in the marketing pages
-V = '9'
+V = '10'
 TODAY = datetime.date.today().isoformat()
 TODAY_LONG = datetime.date.today().strftime('%-d %B %Y')
 e = lambda s: html.escape(str(s), quote=True)
