@@ -115,7 +115,7 @@ Deno.serve(async (req: Request) => {
       if (l.email) add.push({ lead_id: l.id, kind: 'thanks', due_at: new Date() });
       if (m.remind && l.email) add.push({ lead_id: l.id, kind: 'recheck', due_at: new Date(Date.now() + 30 * 864e5) });
       const fresh = (await sql`insert into ${s}.messages ${sql(add)} on conflict do nothing returning kind`).map((x: any) => x.kind);
-      await Promise.all([...fresh.filter((k: string) => k !== 'recheck').map((k: string) => send(l, k, self)), ...(fresh.includes('details') ? [push(l, true)] : [])]);
+      (globalThis as any).EdgeRuntime?.waitUntil?.(Promise.all([...fresh.filter((k: string) => k !== 'recheck').map((k: string) => send(l, k, self)), ...(fresh.includes('details') ? [push(l, true)] : [])]));
       // The phone number is only ever given out here, once the form is complete.
       return reply({ ok: true, ref: l.id, phone: showPhone(c.owner_phone), wa: intl(c.owner_phone) });
     }
@@ -124,7 +124,9 @@ Deno.serve(async (req: Request) => {
     if (mine >= 3 || all >= 60) return reply({ ok: false, why: 'busy' }, 429);
     const [l] = await sql`insert into ${s}.leads ${sql({ ...d, answers: sql.json(d.answers) } as any)} returning *`;
     await sql`insert into ${s}.messages ${sql(plan(d).map((m: any) => ({ ...m, lead_id: l.id })))}`;
-    const [sent] = await Promise.all([d.email ? send(l, 'reply', self) : Promise.resolve(false), send(l, 'alert', self), push(l, false)]);
+    // The visitor waits for their own reply only. The owner's alerts finish in the background.
+    const own = Promise.all([send(l, 'alert', self), push(l, false)]); (globalThis as any).EdgeRuntime?.waitUntil?.(own);
+    const sent = d.email ? await send(l, 'reply', self) : false;
     return reply({ ok: true, ref: l.id, emailed: sent });
   } catch (e) { console.error(e); return reply({ ok: false }, 500); }
 });
