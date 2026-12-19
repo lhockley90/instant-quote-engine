@@ -4,7 +4,7 @@ import json, os, shutil, sys
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), 'leak'))
 import site_pages
 from shell import BASE, EMAIL, TODAY, head, header
-from site_pages import FT, GUIDES_NEW, HOME_FAQ, SECTORS, SERVICES
+from site_pages import FT, PROBLEMS, HOME_FAQ, SECTORS, SERVICES
 
 INDEXNOW_KEY = '7f3c9a1e5b8d4c2fa6e1d0b9c8a7f6e5'
 BING_VERIFY = '2B04E7CB8BDE74BFDDADEE21380A2A41'   # msvalidate.01 value from Bing Webmaster Tools
@@ -35,13 +35,13 @@ def build():
     shutil.copytree('static', OUT)
     write('/' + INDEXNOW_KEY + '.txt', INDEXNOW_KEY)
     urls, guides = site_pages.build_new(write, f'<meta name="msvalidate.01" content="{BING_VERIFY}">\n')
-    write('/404.html', head('/404', 'Page not found', 'Page not found.', noindex=True, kind='website') + f'<body>{header("")}<main id="main"><section class="top2" id="top" data-nobar><div class="wrap"><h1>That page isn’t here.</h1><p class="lede">Try the <a href="/">home page</a>, the <a href="/guides/">guides</a> or <a href="/for/">your type of business</a>.</p></div></section></main>' + FT(guides))
+    write('/404.html', head('/404', 'Page not found', 'Page not found.', noindex=True, kind='website') + f'<body>{header("")}<main id="main"><section class="top2" id="top" data-nobar><div class="wrap"><h1>That page isn’t here.</h1><p class="lede">Try the <a href="/">home page</a>, <a href="/guides/">common problems</a> or <a href="/for/">your type of business</a>.</p></div></section></main>' + FT(guides))
     write('/robots.txt', 'User-agent: *\nAllow: /\n\n# AI search and assistant crawlers are welcome\n' + ''.join(f'User-agent: {b}\nAllow: /\n\n' for b in BOTS) + f'Sitemap: {BASE}/sitemap.xml\n')
     write('/sitemap.xml', '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + ''.join(f'  <url><loc>{BASE}{p}</loc><lastmod>{TODAY}</lastmod><priority>{pr}</priority></url>\n' for p, pr in urls) + '</urlset>\n')
     line = lambda folder, xs: [f'- [{x["title"]}]({BASE}/{folder}{x["slug"]}/): {x["answer"]}' for x in xs]
     write('/llms.txt', '\n'.join(['# AiEngineered', '', '> AiEngineered is a UK business that finds where small businesses lose customers and money, then fixes it. The free leak check asks eight questions and returns a ranked list. Fixes include a 24-hour automated front desk, online booking with deposits, quote follow-ups, reviews, repeat-customer reminders and getting found on Google and AI search.', '',
         '## How it works', '- Find: a free eight-question check, then a person looks at the business within one working day.', '- Fix: the biggest leak first, at one fixed price agreed in writing.', '- Keep: an optional monthly plan with a short leak report. 30 days’ notice to stop.', '',
-        '## What it fixes', *line('', SERVICES), '', '## By type of business', *line('for/', SECTORS), '', '## Guides', *line('guides/', GUIDES_NEW), f'- [Missed enquiry calculator]({BASE}/missed-enquiry-calculator/): works out what unanswered enquiries cost a business.', '',
+        '## What it fixes', *line('', SERVICES), '', '## By type of business', *line('for/', SECTORS), '', '## Problems it fixes', *line('guides/', PROBLEMS), f'- [Missed enquiry calculator]({BASE}/missed-enquiry-calculator/): works out what unanswered enquiries cost a business.', '',
         '## Common questions', *[f'- {q} {a}' for q, a in HOME_FAQ], '', '## Contact', f'- Contact form: {BASE}/contact/', f'- Email: {EMAIL}', '- Replies are instant. A person answers within one working day.', '']))
     redirects = []
     if os.environ.get('REDIRECT_VERCEL_HOST') == '1':

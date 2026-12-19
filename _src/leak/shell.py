@@ -4,7 +4,7 @@ BASE = os.environ.get('SITE_BASE', 'https://aiengineered.co.uk').rstrip('/')
 EMAIL = 'hello@aiengineered.co.uk'
 ADDRESS = os.environ.get('BUSINESS_ADDRESS', '')   # must be set before launch: UK sites have to show one
 OWNER = 'Liam Hockley'                              # legal notices only, never in the marketing pages
-V = '5'
+V = '7'
 TODAY = datetime.date.today().isoformat()
 TODAY_LONG = datetime.date.today().strftime('%-d %B %Y')
 e = lambda s: html.escape(str(s), quote=True)
@@ -40,7 +40,7 @@ def head(path, title, desc, graph=None, noindex=False, css=('shell', 'aie'), kin
 {ld([ORG, SITE] + graph) if graph is not None else ''}
 </head>'''
 
-NAV = [('/#fixes', 'What we fix'), ('/for/', 'Who it’s for'), ('/guides/', 'Guides'), ('/missed-enquiry-calculator/', 'What it costs you'), ('/contact/', 'Contact')]
+NAV = [('/#fixes', 'What we fix'), ('/for/', 'Who it’s for'), ('/guides/', 'Common problems'), ('/missed-enquiry-calculator/', 'What it costs you'), ('/contact/', 'Contact')]
 def header(path='/'):
     li = ''.join(f'<a href="{h}"{" aria-current=page" if h == path else ""}>{t}</a>' for h, t in NAV)
     return f'''<a class="skip" href="#main">Skip to the page</a>
@@ -55,7 +55,7 @@ def footer(services, sectors, guides, scripts=('lead',), bar=True):
 <div><a class="logo" href="/">{LOGO}</a><p>We find where businesses lose customers, then fix it.</p><p><a href="mailto:{EMAIL}">{EMAIL}</a></p></div>
 <div><h2>What we fix</h2>{ul([(f'/{s["slug"]}/', s['name']) for s in services] + [('/missed-enquiry-calculator/', 'Missed enquiry calculator')])}</div>
 <div><h2>Who it’s for</h2>{ul([(f'/for/{s["slug"]}/', s['name']) for s in sectors])}</div>
-<div><h2>Guides</h2>{ul([(f'/guides/{g["slug"]}/', g['short']) for g in guides[:6]] + [('/guides/', 'All guides')])}</div>
+<div><h2>Common problems</h2>{ul([(f'/guides/{g["slug"]}/', g['short']) for g in guides[:6]] + [('/guides/', 'All problems')])}</div>
 <div><h2>AiEngineered</h2>{ul([('/about/', 'About'), ('/contact/', 'Contact'), ('/privacy/', 'Privacy'), ('/business-details/', 'Business details'), ('/accessibility/', 'Accessibility')])}</div>
 <p class="legal">© {datetime.date.today().year} AiEngineered. <a href="/business-details/">Who runs this site</a></p>
 </div></footer>

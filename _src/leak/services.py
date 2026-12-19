@@ -25,7 +25,7 @@ dict(slug='online-booking-deposits', name='Booking and deposits', title='Online 
 <h2>How it works for you</h2>
 <ul><li>You set your hours, gaps between jobs and how far ahead people can book.</li><li>Bookings land in the calendar you already use, if it can be connected.</li><li>Deposits go to your own account through a payment provider, such as Stripe.</li><li>You can switch off online booking for jobs you'd rather talk through first.</li></ul>
 <h2>Getting the deposit right</h2>
-<p>Keep it small, show the terms before people pay and make it easy to move a booking. Our guide to <a href="/guides/stop-no-shows/">stopping no-shows</a> has wording you can copy and a link to the official guidance.</p>
+<p>Keep it small, show the terms before people pay and make it easy to move a booking. We set the terms up with you so they're fair and easy to see. <a href="/guides/stop-no-shows/">What no-shows cost you</a>.</p>
 <h2>When online booking isn't the answer</h2>
 <p>If every job needs a visit or a long conversation first, let people book that visit instead. If nobody's asking in the first place, fix <a href="/google-and-ai-search/">being found</a> before you add a booking page.</p>''',
  faqs=[('Can I approve bookings before they’re confirmed?','Yes. You can take requests and confirm each one, or let standard jobs confirm by themselves.'),('Who holds the deposit?','You do. It goes through a payment provider to your own account, less the provider’s card fee.'),('Can it work with the booking system I have?','Often. If yours has a booking link or a calendar we can connect to, we’ll use it. If not, we’ll tell you before you pay for anything.')]),
@@ -43,8 +43,8 @@ dict(slug='google-and-ai-search', name='Get found on Google and AI', title='Get 
 <tr><td>GEO</td><td>Being a source that AI tools such as ChatGPT and Gemini use in their answers</td></tr>
 </tbody></table>
 <p>For Google, they're the same job. Its <a href="https://developers.google.com/search/docs/fundamentals/ai-optimization-guide">guide to AI search</a> says normal search basics still apply and special files aren't needed. Be careful if somebody sells you GEO as a separate secret.</p>
-<h2>Do it yourself</h2>
-<p>You can do a lot of this for free. Start with our guide on <a href="/guides/show-up-on-google-and-chatgpt/">showing up on Google, Maps and ChatGPT</a>.</p>''',
+<h2>What being invisible costs</h2>
+<p>People who can't find you choose somebody they can. <a href="/guides/show-up-on-google-and-chatgpt/">See what customers find instead</a>.</p>''',
  faqs=[('Can you get me to number one on Google?','Nobody can promise that, and you should be wary of anyone who does. We can make sure Google has everything it needs to show you, and report what changes.'),('How long does it take to work?','Profile changes can show within days. New pages often take weeks or months, and competitive searches take longer.'),('Do you pay for adverts?','No. This is about the normal results, Maps and AI answers. If adverts make sense for you later, we’ll say so.')]),
 dict(slug='reviews-and-repeat-customers', name='Reviews and repeat customers', title='Automatic review requests and reminders that bring customers back', desc='Ask every customer for a review and bring them back when they’re due, automatically. Set up for UK small businesses, within Google’s and the ICO’s rules.',
  answer='After each job, your customer gets a thank-you and a review link. When they’re due again, they get a reminder with a booking link. It happens every time, without anybody having to remember, and it stops when someone opts out.',
@@ -60,7 +60,7 @@ dict(slug='reviews-and-repeat-customers', name='Reviews and repeat customers', t
 <ul><li>Every customer is asked for a review, because Google doesn't allow businesses to pick only the happy ones.</li><li>Nothing is offered in return, because Google doesn't allow that either.</li><li>Marketing messages only go to people who've agreed, or customers who can be contacted under the soft opt-in. Every one has a way to stop.</li></ul>
 <h2>Your words, your name</h2>
 <p>You approve each message before it's used. They come from your business, not from us, and replies go to you.</p>
-<h2>Want to do it by hand first?</h2>
-<p>Use the messages in <a href="/guides/get-more-google-reviews/">how to get more Google reviews</a> and <a href="/guides/bring-customers-back/">how to bring customers back</a>. If they work and you keep forgetting to send them, that's when to automate.</p>''',
+<h2>What it's worth</h2>
+<p>A customer who spends £70 once is worth £70. If they come back twice in a year, they're worth £210. <a href="/guides/bring-customers-back/">What one-time customers cost you</a>.</p>''',
  faqs=[('Can you remove bad reviews?','No. You can report one that breaks Google’s rules, and Google decides. A calm public reply usually does more good.'),('Will customers feel pestered?','Not if you send few messages and each one is useful. We set a limit, and everyone can opt out.'),('Do you need my customer list?','Only the details needed to send the messages. The list stays yours, and you get it back if you leave.')]),
 ]

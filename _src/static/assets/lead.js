@@ -51,7 +51,7 @@
     const L = ctx.leaks(), n = L.length, s = S.sent, some = ctx.answers().some(Boolean);
     if (!s) {
       if (el.dataset.v === 'ask') return; el.dataset.v = 'ask';
-      el.innerHTML = `<h2 class="h3">${el.dataset.title || 'Get your leak list'}</h2><p class="small gap">${el.dataset.sub || 'One field, no account, no phone call. The reply takes seconds.'}</p><div class="form-here"></div><p class="small" style="margin-top:14px">You\u2019ll get your list and two follow-ups at most, with a way to stop in every message. <a href="/privacy/">Privacy</a></p>`;
+      el.innerHTML = `<h2 class="h3">${el.dataset.title || 'Get your leak list'}</h2><p class="small gap">${el.dataset.sub || 'One field, no account, no phone call. The reply takes seconds.'}</p><div class="form-here"></div><p class="small" style="margin-top:14px">You\u2019ll get a reply and two follow-ups at most, with a way to stop in every message. <a href="/privacy/">Privacy</a></p>`;
       capture(el.querySelector('.form-here'), 'c-' + (el.id || 'box'), el.dataset.label || 'Send me my leak list'); return;
     }
     el.dataset.v = 'sent';
