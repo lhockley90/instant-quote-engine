@@ -4,10 +4,9 @@ BASE = os.environ.get('SITE_BASE', 'https://aiengineered.co.uk').rstrip('/')
 EMAIL = 'hello@aiengineered.co.uk'
 ADDRESS = os.environ.get('BUSINESS_ADDRESS', '')   # must be set before launch: UK sites have to show one
 OWNER = 'Liam Hockley'                              # legal notices only, never in the marketing pages
-V = '4'
+V = '5'
 TODAY = datetime.date.today().isoformat()
 TODAY_LONG = datetime.date.today().strftime('%-d %B %Y')
-PORTAL = 'https://billing.stripe.com/p/login/dRm3cwd5bfqIaB6cCVbAs00'
 e = lambda s: html.escape(str(s), quote=True)
 LOGO = '<svg viewBox="0 0 30 24" width="30" height="24" aria-hidden="true"><path d="M0 12h30" stroke="#4f8b99" stroke-width="10"/><path d="M0 12h30" stroke="#b3eef3" stroke-width="4"/><rect x="10" y="2" width="10" height="20" rx="2.5" fill="#ecf7f7"/></svg>AiEngineered'
 ORG = {"@type": "ProfessionalService", "@id": BASE + "/#org", "name": "AiEngineered", "url": BASE + "/", "logo": BASE + "/icon-512.png", "image": BASE + "/og.png", "email": EMAIL,
@@ -41,7 +40,7 @@ def head(path, title, desc, graph=None, noindex=False, css=('shell', 'aie'), kin
 {ld([ORG, SITE] + graph) if graph is not None else ''}
 </head>'''
 
-NAV = [('/#fixes', 'What we fix'), ('/for/', 'Who it’s for'), ('/guides/', 'Guides'), ('/missed-enquiry-calculator/', 'Calculator'), ('/contact/', 'Contact')]
+NAV = [('/#fixes', 'What we fix'), ('/for/', 'Who it’s for'), ('/guides/', 'Guides'), ('/missed-enquiry-calculator/', 'What it costs you'), ('/contact/', 'Contact')]
 def header(path='/'):
     li = ''.join(f'<a href="{h}"{" aria-current=page" if h == path else ""}>{t}</a>' for h, t in NAV)
     return f'''<a class="skip" href="#main">Skip to the page</a>
@@ -54,10 +53,10 @@ def footer(services, sectors, guides, scripts=('lead',), bar=True):
     ul = lambda items: '<ul>' + ''.join(f'<li><a href="{h}">{e(t)}</a></li>' for h, t in items) + '</ul>'
     return f'''<footer class="ft"><div class="in">
 <div><a class="logo" href="/">{LOGO}</a><p>We find where businesses lose customers, then fix it.</p><p><a href="mailto:{EMAIL}">{EMAIL}</a></p></div>
-<div><h2>What we fix</h2>{ul([(f'/{s["slug"]}/', s['name']) for s in services] + [('/instant-quote-calculator/', 'Instant quote calculators')])}</div>
+<div><h2>What we fix</h2>{ul([(f'/{s["slug"]}/', s['name']) for s in services] + [('/missed-enquiry-calculator/', 'Missed enquiry calculator')])}</div>
 <div><h2>Who it’s for</h2>{ul([(f'/for/{s["slug"]}/', s['name']) for s in sectors])}</div>
 <div><h2>Guides</h2>{ul([(f'/guides/{g["slug"]}/', g['short']) for g in guides[:6]] + [('/guides/', 'All guides')])}</div>
-<div><h2>AiEngineered</h2>{ul([('/about/', 'About'), ('/contact/', 'Contact'), ('/privacy/', 'Privacy'), ('/terms/', 'Calculator terms'), ('/business-details/', 'Business details'), ('/accessibility/', 'Accessibility')])}</div>
+<div><h2>AiEngineered</h2>{ul([('/about/', 'About'), ('/contact/', 'Contact'), ('/privacy/', 'Privacy'), ('/business-details/', 'Business details'), ('/accessibility/', 'Accessibility')])}</div>
 <p class="legal">© {datetime.date.today().year} AiEngineered. <a href="/business-details/">Who runs this site</a></p>
 </div></footer>
 <dialog id="desk" aria-labelledby="deskT"><div class="dh"><div><h2 id="deskT">Front desk</h2><p>Automated, answers in seconds</p></div><button type="button" id="closeDesk" aria-label="Close"><svg width="18" height="18" viewBox="0 0 18 18" stroke="currentColor" stroke-width="2"><path d="M3 3l12 12M15 3L3 15"/></svg></button></div>

@@ -11,16 +11,17 @@
   const ctx = { kind: () => document.body.dataset.kind || '', answers: () => [], leaks: () => [], done: () => false, biz: () => '', people: () => 'customers', onChange: () => {} };
 
   /* Where they first landed and who sent them, kept for this visit only */
-  let first = { landing: location.pathname, source: '' };
+  let first = { landing: location.pathname, source: '' }, from = '';
   try { first = JSON.parse(sessionStorage.getItem('aie-first')) || null; } catch (e) { first = null; }
   if (!first) {
     const q = new URLSearchParams(location.search), utm = ['utm_source', 'utm_medium', 'utm_campaign'].map(k => q.get(k)).filter(Boolean).join(' / ');
     let ref = ''; try { const h = new URL(document.referrer).hostname; if (h !== location.hostname) ref = h; } catch (e) { /* typed the address in */ }
-    first = { landing: location.pathname, source: utm || ref || 'direct' };
+    first = { landing: location.pathname, source: utm || ref || 'direct' }; from = q.get('utm_source') || ref || 'direct';
     try { sessionStorage.setItem('aie-first', JSON.stringify(first)); } catch (e) { /* private mode */ }
   }
-  const track = step => { try { navigator.sendBeacon(`${ENDPOINT}?step=${step}&path=${encodeURIComponent(location.pathname)}`); } catch (e) { /* never in the way */ } };
-  if (!/^\/(desk|stop)\//.test(location.pathname)) track('view');
+  let mine = false; try { mine = !!localStorage.getItem('aie-desk'); } catch (e) { /* private mode */ }   // the owner's own visits aren't counted
+  const track = (step, what) => { if (mine) return; try { navigator.sendBeacon(`${ENDPOINT}?step=${step}&path=${encodeURIComponent(what || location.pathname)}`); } catch (e) { /* never in the way */ } };
+  if (!/^\/(desk|stop)\//.test(location.pathname)) { track('view'); if (from) track('from', from); }
 
   const contact = v => { v = v.trim(); if (/^[^\s@,;<>"]+@[^\s@,;<>"]+\.[^\s@,;<>"]{2,}$/.test(v)) return { email: v }; const d = v.replace(/[^\d+]/g, ''); return /^\+?\d{9,15}$/.test(d) && !/[a-z@]/i.test(v) ? { phone: d, shown: v } : null; };
   async function post(body) {
@@ -65,7 +66,12 @@
     <div class="err" id="moreE" role="alert"></div><button class="btn" type="submit">Check my business</button><button class="link" type="button" id="only" style="justify-self:start">Just the list, no follow-ups</button></form>`
       : s.step === 2 ? `<div class="msg"><p>Got it${s.name ? ', ' + esc(s.name) : ''}. We\u2019ll check ${esc(s.biz)} and send you a fixed price within one working day.</p>${s.ourPhone ? `<p>Rather talk? <a href="https://wa.me/${esc(s.wa)}">WhatsApp us</a> or call <a href="tel:+${esc(s.wa)}">${esc(s.ourPhone)}</a>.</p>` : ''}</div>` : '<p class="msg">Done. You\u2019ll get the list and nothing else.</p>'}
     ${s.step === 3 ? '' : `<h3 class="h3" style="margin-top:28px">You just used a 24-hour front desk</h3><p class="small gap">Your ${esc(ctx.people())} would get the same thing, in your name.</p>
-    <ul class="after"><li><b>Now</b><span>You get an instant reply</span></li><li><b>Now</b><span>We get an alert on our phone</span></li>${s.email && n ? '<li><b>2 days</b><span>One follow-up, unless you\u2019ve answered</span></li><li><b>5 days</b><span>The last follow-up, then it stops</span></li>' : ''}${s.remind ? '<li><b>30 days</b><span>A reminder to check again, as you asked</span></li>' : ''}</ul>`}`;
+    <ul class="after"><li><b>Now</b><span>You get an instant reply</span></li><li><b>Now</b><span>We get an alert on our phone</span></li>${s.email && n ? '<li><b>2 days</b><span>One follow-up, unless you\u2019ve answered</span></li><li><b>5 days</b><span>The last follow-up, then it stops</span></li>' : ''}${s.remind ? '<li><b>30 days</b><span>A reminder to check again, as you asked</span></li>' : ''}</ul>`}
+    <p class="small" style="margin-top:22px">Know somebody whose business has gone quiet? <button class="link" type="button" id="share">Send them the free check</button></p>`;
+    el.querySelector('#share').onclick = async () => {
+      const d = { title: 'Free business leak check', text: 'This shows where a business is losing customers. Takes about a minute.', url: location.origin + '/?utm_source=shared' };
+      if (navigator.share) { try { await navigator.share(d); } catch (z) { /* they closed it */ } } else window.open('https://wa.me/?text=' + encodeURIComponent(d.text + ' ' + d.url), '_blank', 'noopener');
+    };
     const m = el.querySelector('#more'); if (!m) return; const g = i => m.querySelector(i); g('#fBiz').value = ctx.biz();
     m.onsubmit = async x => {
       x.preventDefault(); const v = i => g(i).value.trim(), err = g('#moreE'), b = g('.btn');

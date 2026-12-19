@@ -1,6 +1,6 @@
 // AiEngineered lead desk. Nothing private lives in this code: addresses, the phone number and keys are in the database or in function secrets.
 import postgres from 'npm:postgres@3.4.5';
-import { parse, parseMore, email, plan, rank, isId, cleanPath, loginEmail, replyEmail, weekEmail, intl, showPhone, KINDS, STEPS } from './logic.js';
+import { parse, parseMore, email, plan, rank, isId, cleanPath, cleanFrom, loginEmail, replyEmail, weekEmail, intl, showPhone, KINDS, STEPS } from './logic.js';
 const sql = postgres(Deno.env.get('SUPABASE_DB_URL')!, { prepare: false, max: 4 });
 const s = sql('aiengineered');
 let cfg: any = null, cfgAt = 0;
@@ -58,7 +58,8 @@ async function desk(b: any, c: any, reply: (o: any, st?: number) => Response) {
       from ${s}.leads l order by l.created_at desc limit 300`;
     const steps = await sql`select step, sum(n)::int n from ${s}.steps where day>current_date-30 group by 1`;
     const pages = await sql`select path, sum(n)::int n from ${s}.steps where day>current_date-30 and step='view' group by 1 order by 2 desc limit 12`;
-    return reply({ ok: true, leads, steps, pages });
+    const from = await sql`select path, sum(n)::int n from ${s}.steps where day>current_date-30 and step='from' group by 1 order by 2 desc limit 12`;
+    return reply({ ok: true, leads, steps, pages, from });
   }
   if (!isId(b.id)) return reply({ ok: false }, 400);
   if (b.desk === 'status' && ['new', 'talking', 'quoted', 'won', 'lost'].includes(b.status)) { await sql`update ${s}.leads set status=${b.status}, last_contact=now() where id=${b.id}`; return reply({ ok: true }); }
@@ -85,7 +86,7 @@ Deno.serve(async (req: Request) => {
     const stop = u.searchParams.get('stop'), step = u.searchParams.get('step'), run = u.searchParams.get('run');
     if (stop) { if (!isId(stop)) return reply({ ok: false }, 400); await sql`update ${s}.leads set stopped=true where stop_token=${stop}`; return reply({ ok: true }); }
     if (step) {
-      if (STEPS.includes(step)) await sql`insert into ${s}.steps(step,path,n) select ${step},${cleanPath(u.searchParams.get('path'))},1 where (select count(*) from ${s}.steps where day=current_date)<800 on conflict(day,step,path) do update set n=${s}.steps.n+1`;
+      if (STEPS.includes(step)) await sql`insert into ${s}.steps(step,path,n) select ${step},${step === 'from' ? cleanFrom(u.searchParams.get('path')) : cleanPath(u.searchParams.get('path'))},1 where (select count(*) from ${s}.steps where day=current_date)<800 on conflict(day,step,path) do update set n=${s}.steps.n+1`;
       return new Response(null, { status: 204, headers: h });
     }
     if (run) {
@@ -99,8 +100,9 @@ Deno.serve(async (req: Request) => {
         const leads = await sql`select landing, count(*)::int n from ${s}.leads where created_at>now()-interval '7 days' group by 1 order by 2 desc`;
         const steps = Object.fromEntries((await sql`select step, sum(n)::int n from ${s}.steps where day>current_date-7 group by 1`).map((r: any) => [r.step, r.n]));
         const pages = await sql`select path, sum(n)::int n from ${s}.steps where day>current_date-7 and step='view' group by 1 order by 2 desc limit 10`;
+        const from = await sql`select path, sum(n)::int n from ${s}.steps where day>current_date-7 and step='from' group by 1 order by 2 desc limit 10`;
         const [{ waiting }] = await sql`select count(*)::int waiting from ${s}.leads where status='new'`;
-        return reply({ error: await mail(c.owner_email, weekEmail({ leads, steps, pages, waiting }, c), c) });
+        return reply({ error: await mail(c.owner_email, weekEmail({ leads, steps, pages, from, waiting }, c), c) });
       }
       await sql`delete from ${s}.leads where last_contact<now()-interval '12 months' and status<>'won'`;
       await sql`delete from ${s}.sessions where expires_at<now()-interval '1 day'`;

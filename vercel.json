@@ -66,6 +66,241 @@
    ],
    "destination": "https://aiengineered.co.uk/$1",
    "permanent": true
+  },
+  {
+   "source": "/instant-quote-calculator/roofers/",
+   "destination": "/for/trades/",
+   "permanent": true
+  },
+  {
+   "source": "/instant-quote-calculator/plumbers/",
+   "destination": "/for/trades/",
+   "permanent": true
+  },
+  {
+   "source": "/instant-quote-calculator/electricians/",
+   "destination": "/for/trades/",
+   "permanent": true
+  },
+  {
+   "source": "/instant-quote-calculator/builders/",
+   "destination": "/for/trades/",
+   "permanent": true
+  },
+  {
+   "source": "/instant-quote-calculator/driveway-installers/",
+   "destination": "/for/trades/",
+   "permanent": true
+  },
+  {
+   "source": "/instant-quote-calculator/heating-engineers/",
+   "destination": "/for/trades/",
+   "permanent": true
+  },
+  {
+   "source": "/instant-quote-calculator/carpenters-joiners/",
+   "destination": "/for/trades/",
+   "permanent": true
+  },
+  {
+   "source": "/instant-quote-calculator/plasterers/",
+   "destination": "/for/trades/",
+   "permanent": true
+  },
+  {
+   "source": "/instant-quote-calculator/painters-decorators/",
+   "destination": "/for/trades/",
+   "permanent": true
+  },
+  {
+   "source": "/instant-quote-calculator/tilers/",
+   "destination": "/for/trades/",
+   "permanent": true
+  },
+  {
+   "source": "/instant-quote-calculator/air-conditioning-installers/",
+   "destination": "/for/trades/",
+   "permanent": true
+  },
+  {
+   "source": "/instant-quote-calculator/window-door-fitters/",
+   "destination": "/for/trades/",
+   "permanent": true
+  },
+  {
+   "source": "/instant-quote-calculator/aesthetics-clinics/",
+   "destination": "/for/clinics-dentists/",
+   "permanent": true
+  },
+  {
+   "source": "/instant-quote-calculator/cosmetic-dentists/",
+   "destination": "/for/clinics-dentists/",
+   "permanent": true
+  },
+  {
+   "source": "/instant-quote-calculator/cosmetic-surgery-clinics/",
+   "destination": "/for/clinics-dentists/",
+   "permanent": true
+  },
+  {
+   "source": "/instant-quote-calculator/tattoo-studios/",
+   "destination": "/for/tattoo-studios/",
+   "permanent": true
+  },
+  {
+   "source": "/instant-quote-calculator/hair-salons/",
+   "destination": "/for/salons-beauty/",
+   "permanent": true
+  },
+  {
+   "source": "/instant-quote-calculator/wedding-photographers/",
+   "destination": "/for/",
+   "permanent": true
+  },
+  {
+   "source": "/instant-quote-calculator/wedding-florists/",
+   "destination": "/for/",
+   "permanent": true
+  },
+  {
+   "source": "/instant-quote-calculator/dog-groomers/",
+   "destination": "/for/",
+   "permanent": true
+  },
+  {
+   "source": "/instant-quote-calculator/cake-makers/",
+   "destination": "/for/",
+   "permanent": true
+  },
+  {
+   "source": "/instant-quote-calculator/newborn-family-photographers/",
+   "destination": "/for/",
+   "permanent": true
+  },
+  {
+   "source": "/instant-quote-calculator/",
+   "destination": "/",
+   "permanent": true
+  },
+  {
+   "source": "/pricing/",
+   "destination": "/",
+   "permanent": true
+  },
+  {
+   "source": "/faq/",
+   "destination": "/",
+   "permanent": true
+  },
+  {
+   "source": "/thanks/",
+   "destination": "/",
+   "permanent": true
+  },
+  {
+   "source": "/terms/",
+   "destination": "/business-details/",
+   "permanent": true
+  },
+  {
+   "source": "/guides/add-a-quote-calculator-to-your-website/",
+   "destination": "/guides/should-you-show-prices-on-your-website/",
+   "permanent": true
+  },
+  {
+   "source": "/guides/quote-calculator-vs-contact-form/",
+   "destination": "/guides/website-visitors-but-no-enquiries/",
+   "permanent": true
+  },
+  {
+   "source": "/ig/",
+   "destination": "/?utm_source=instagram",
+   "permanent": false
+  },
+  {
+   "source": "/fb/",
+   "destination": "/?utm_source=facebook",
+   "permanent": false
+  },
+  {
+   "source": "/tt/",
+   "destination": "/?utm_source=tiktok",
+   "permanent": false
+  },
+  {
+   "source": "/yt/",
+   "destination": "/?utm_source=youtube",
+   "permanent": false
+  },
+  {
+   "source": "/li/",
+   "destination": "/?utm_source=linkedin",
+   "permanent": false
+  },
+  {
+   "source": "/wa/",
+   "destination": "/?utm_source=whatsapp",
+   "permanent": false
+  },
+  {
+   "source": "/call/",
+   "destination": "/?utm_source=phone-call",
+   "permanent": false
+  },
+  {
+   "source": "/card/",
+   "destination": "/?utm_source=card",
+   "permanent": false
+  },
+  {
+   "source": "/clinic/",
+   "destination": "/?k=clinic&utm_source=message",
+   "permanent": false
+  },
+  {
+   "source": "/dentist/",
+   "destination": "/?k=clinic&utm_source=message",
+   "permanent": false
+  },
+  {
+   "source": "/salon/",
+   "destination": "/?k=salon&utm_source=message",
+   "permanent": false
+  },
+  {
+   "source": "/tattoo/",
+   "destination": "/?k=tattoo&utm_source=message",
+   "permanent": false
+  },
+  {
+   "source": "/trade/",
+   "destination": "/?k=trade&utm_source=message",
+   "permanent": false
+  },
+  {
+   "source": "/venue/",
+   "destination": "/?k=venue&utm_source=message",
+   "permanent": false
+  },
+  {
+   "source": "/restaurant/",
+   "destination": "/?k=venue&utm_source=message",
+   "permanent": false
+  },
+  {
+   "source": "/firm/",
+   "destination": "/?k=firm&utm_source=message",
+   "permanent": false
+  },
+  {
+   "source": "/shop/",
+   "destination": "/?k=shop&utm_source=message",
+   "permanent": false
+  },
+  {
+   "source": "/check/",
+   "destination": "/?k=other&utm_source=message",
+   "permanent": false
   }
  ]
 }

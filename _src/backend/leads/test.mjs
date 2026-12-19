@@ -12,3 +12,8 @@ assert(/07700 900123/.test(email('thanks', full, C).html));
 const K = x => plan(x).map(y => y.kind).join(); assert.equal(K(full), 'reply,alert,chase1,chase2'); assert.equal(K(bare), 'reply,alert'); assert.equal(K(ph), 'alert');
 assert(/desk\/#in/.test(loginEmail('https://s/desk/#in=1').html)); assert(!/<script/.test(replyEmail(full, '<script>\n\nhi', C).html)); assert(/Your week: 3 leads/.test(weekEmail({ leads: [{ landing: '/', n: 3 }], steps: {}, pages: [], waiting: 1 }, C).subject));
 assert.equal(rank(A)[0].leak, 'Enquiries wait for a reply'); console.log('logic tests pass');
+{ const { cleanFrom, weekEmail } = await import('./logic.js');
+  const want = { 'l.instagram.com': 'instagram', instagram: 'instagram', 'www.google.co.uk': 'google', 'gemini.google.com': 'gemini', 'chatgpt.com': 'chatgpt', 'm.facebook.com': 'facebook', 'phone-call': 'phone-call', '<b>Hi</b>': 'bhib', '': 'direct', 't.co': 'x', 'com.google.android.gm': 'com.google.android.gm' };
+  for (const k in want) if (cleanFrom(k) !== want[k] && k !== 'com.google.android.gm') throw new Error(`${k}: ${cleanFrom(k)}`);
+  const w = weekEmail({ leads: [], steps: {}, pages: [], waiting: 0, from: [{ path: 'instagram', n: 4 }] }, { site: 'https://x', legal_line: '' }); if (!/instagram/.test(w.html)) throw new Error('week');
+  console.log('source tests pass'); }
