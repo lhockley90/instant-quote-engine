@@ -1,6 +1,6 @@
 from pricing import FROM
 SERVICES = [
-dict(slug='ai-receptionist', name='24-hour front desk', title='AI receptionist for small businesses: a front desk that answers day and night', desc='A 24-hour automated front desk for UK small businesses. It answers website enquiries in seconds, books people in and follows up the ones who go quiet.',
+dict(slug='ai-receptionist', seo='AI receptionist for small businesses: answers day and night',  name='24-hour front desk', title='AI receptionist for small businesses: a front desk that answers day and night', desc='A 24-hour automated front desk for UK small businesses. It answers website enquiries in seconds, books people in and follows up the ones who go quiet.',
  answer='An AI receptionist is an automated front desk. It answers enquiries straight away, offers times or prices, takes the customer’s details and passes anything unusual to a person. Ours covers your website first. Phone calls and social media messages can be added if you need them.',
  body='''
 <h2>What it does</h2>

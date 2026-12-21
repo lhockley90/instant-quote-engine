@@ -26,7 +26,9 @@ def faq_ld(items): return {"@type": "FAQPage", "mainEntity": [{"@type": "Questio
 def head(path, title, desc, graph=None, noindex=False, css=('shell', 'aie'), kind='article', extra='', seo=None):
     """seo: the search-result title, when it should differ from the on-page heading (title is still used for sharing)."""
     s = seo or title
-    full = s if 'AiEngineered' in s else s + ' | AiEngineered'
+    full = s if 'AiEngineered' in s or len(s) + 15 > 65 else s + ' | AiEngineered'
+    assert len(full) <= 65, f'title over 65 characters (Bing limit): {full}'
+    assert len(desc) <= 160, f'description over 160 characters: {desc}'
     return f'''<!doctype html>
 <html lang="en-GB">
 <head>
