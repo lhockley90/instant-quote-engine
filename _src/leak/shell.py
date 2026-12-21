@@ -2,9 +2,13 @@
 import os, html, json, datetime
 BASE = os.environ.get('SITE_BASE', 'https://aiengineered.co.uk').rstrip('/')
 EMAIL = 'hello@aiengineered.co.uk'
-ADDRESS = os.environ.get('BUSINESS_ADDRESS', '')   # must be set before launch: UK sites have to show one
+ADDRESS = os.environ.get('BUSINESS_ADDRESS', '')   # plain text: only used if the hidden one below is ever removed
+# The business address is a home address, so it's never written out in plain text: it's reversed and base64-encoded,
+# and only shown on the noindexed business details page when a visitor presses the button. Keeps it out of Google,
+# AI crawlers and text searches of this public repo, while still being there for anyone who needs it (UK law).
+ADDRESS_HIDDEN = os.environ.get('BUSINESS_ADDRESS_HIDDEN', 'RUY0IDJWQyB5cnRuZXZvQyAseWF3c2duaUsgMjU=')
 OWNER = 'Liam Hockley'                              # legal notices only, never in the marketing pages
-V = '11'
+V = '12'
 TODAY = datetime.date.today().isoformat()
 TODAY_LONG = datetime.date.today().strftime('%-d %B %Y')
 e = lambda s: html.escape(str(s), quote=True)

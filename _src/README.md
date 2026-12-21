@@ -10,6 +10,6 @@ Plain static HTML, so search engines and AI crawlers read every word.
 
 Rebuild after changes:
 
-    cd _src && BUSINESS_ADDRESS="..." REDIRECT_VERCEL_HOST=1 python3 build.py && cp -r out/. ..
+    cd _src && REDIRECT_VERCEL_HOST=1 python3 build.py && cp -r out/. ..
 
-`BUSINESS_ADDRESS` fills in the business details page. Raise `V` in `leak/shell.py` when a style or script changes, so browsers fetch the new one.
+The business address is a home address, so it is never stored in plain text: `ADDRESS_HIDDEN` in `leak/shell.py` holds it reversed and base64-encoded, and the business details page (noindexed) only writes it out when a visitor presses "Show the address". Leave `BUSINESS_ADDRESS` unset. Raise `V` in `leak/shell.py` when a style or script changes, so browsers fetch the new one.
