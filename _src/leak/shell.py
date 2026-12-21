@@ -4,23 +4,25 @@ BASE = os.environ.get('SITE_BASE', 'https://aiengineered.co.uk').rstrip('/')
 EMAIL = 'hello@aiengineered.co.uk'
 ADDRESS = os.environ.get('BUSINESS_ADDRESS', '')   # must be set before launch: UK sites have to show one
 OWNER = 'Liam Hockley'                              # legal notices only, never in the marketing pages
-V = '10'
+V = '11'
 TODAY = datetime.date.today().isoformat()
 TODAY_LONG = datetime.date.today().strftime('%-d %B %Y')
 e = lambda s: html.escape(str(s), quote=True)
 LOGO = '<svg viewBox="0 0 30 24" width="30" height="24" aria-hidden="true"><path d="M0 12h30" stroke="#4f8b99" stroke-width="10"/><path d="M0 12h30" stroke="#b3eef3" stroke-width="4"/><rect x="10" y="2" width="10" height="20" rx="2.5" fill="#ecf7f7"/></svg>AiEngineered'
-ORG = {"@type": "ProfessionalService", "@id": BASE + "/#org", "name": "AiEngineered", "url": BASE + "/", "logo": BASE + "/icon-512.png", "image": BASE + "/og.png", "email": EMAIL,
+ORG = {"@type": "ProfessionalService", "@id": BASE + "/#org", "name": "AiEngineered", "alternateName": ["AI Engineered", "Ai Engineered"], "url": BASE + "/", "priceRange": "From £295", "foundingDate": "2026", "logo": BASE + "/icon-512.png", "image": BASE + "/og.png", "email": EMAIL,
        "description": "AiEngineered is a UK business that finds where small businesses lose customers and money, then fixes it with instant replies, online booking, follow-ups, reviews and search.",
        "slogan": "Where is your business leaking money? We find it, then we fix it.", "areaServed": {"@type": "Country", "name": "United Kingdom"},
        "knowsAbout": ["Lead capture", "Automated enquiry replies", "Online booking and deposits", "Quote follow-up", "Google Business Profile", "Search engine optimisation", "Customer retention", "Review requests"],
        "contactPoint": {"@type": "ContactPoint", "contactType": "sales", "email": EMAIL, "url": BASE + "/contact/", "availableLanguage": "en"}}
-SITE = {"@type": "WebSite", "@id": BASE + "/#site", "url": BASE + "/", "name": "AiEngineered", "inLanguage": "en-GB", "publisher": {"@id": BASE + "/#org"}}
+SITE = {"@type": "WebSite", "@id": BASE + "/#site", "url": BASE + "/", "name": "AiEngineered", "alternateName": ["AI Engineered", "aiengineered.co.uk"], "inLanguage": "en-GB", "publisher": {"@id": BASE + "/#org"}}
 def ld(graph): return '<script type="application/ld+json">' + json.dumps({"@context": "https://schema.org", "@graph": graph}, ensure_ascii=False, separators=(',', ':')).replace('</', '<\\/') + '</script>'
 def crumbs(items): return {"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": i + 1, "name": n, "item": BASE + p} for i, (n, p) in enumerate(items)]}
 def faq_ld(items): return {"@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": q, "acceptedAnswer": {"@type": "Answer", "text": a}} for q, a in items]}
 
-def head(path, title, desc, graph=None, noindex=False, css=('shell', 'aie'), kind='article', extra=''):
-    full = title if 'AiEngineered' in title else title + ' | AiEngineered'
+def head(path, title, desc, graph=None, noindex=False, css=('shell', 'aie'), kind='article', extra='', seo=None):
+    """seo: the search-result title, when it should differ from the on-page heading (title is still used for sharing)."""
+    s = seo or title
+    full = s if 'AiEngineered' in s else s + ' | AiEngineered'
     return f'''<!doctype html>
 <html lang="en-GB">
 <head>

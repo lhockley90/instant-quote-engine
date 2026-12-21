@@ -2,8 +2,9 @@
 
 Plain static HTML, so search engines and AI crawlers read every word.
 
-- `leak/`: the main site. `site_pages.py` builds it, `shell.py` is the header, footer and structured data, `guides_new.py`, `sectors.py` and `services.py` hold the words, `desk.html` is the private lead desk.
-- `data.py`, `guides.py`, `build.py`: the instant quote calculator pages, plus sitemap.xml, robots.txt, llms.txt and vercel.json.
+- `leak/`: the whole site. `site_pages.py` builds it, `shell.py` is the header, footer and structured data, `problems.py`, `sectors.py`, `services.py` and `pricing.py` hold the words, `desk.html` is the private lead desk.
+- `build.py`: runs the build and writes sitemap.xml, robots.txt, llms.txt, vercel.json and the redirects from the retired quote calculator.
+- Search titles: pass `seo=` to `head()`, `article()` or `listing()` when the Google title should differ from the heading on the page.
 - `static/`: styles, scripts, icons and share image. `lead.js` runs on every page, `home.js` on the home page.
 - `backend/leads/`: a copy of the Supabase function that saves leads, replies, follows up and sends alerts. Addresses, phone numbers and keys live in the database and function secrets, never here.
 

@@ -34,30 +34,30 @@ let back=false;
 function card(){
   const c=$('#card');
   if(!S.k){
-    c.innerHTML=`<div class="count"><span>Takes about a minute</span></div><h3>What kind of business is it?</h3><div class="kinds">${Object.entries(K1).map(([k,v])=>`<button type="button" data-k="${k}" aria-label="${cap(v.o)}">${v.t}</button>`).join('')}</div>`;
+    c.innerHTML=`<div class="count"><span>Takes about a minute</span></div><h2 class="h3">What kind of business is it?</h2><div class="kinds">${Object.entries(K1).map(([k,v])=>`<button type="button" data-k="${k}" aria-label="${cap(v.o)}">${v.t}</button>`).join('')}</div>`;
     c.querySelectorAll('[data-k]').forEach(x=>x.onclick=()=>{setKind(x.dataset.k);track('kind');refocus()});
   }else if(S.i>=8&&done()){
     const L=leaks(),n=L.length;
     c.innerHTML=`<div class="count"><span>${back?'Welcome back. Your last check, '+new Date(S.when).toLocaleDateString('en-GB',{day:'numeric',month:'long'}):'Check finished'}</span><button class="link" type="button" id="redo">${back?'Check again':'Start again'}</button></div>
-    <h3 tabindex="-1">${n?`${many(n)}. Start with this one: ${low(L[0].l)}.`:'No leaks from your answers. That\u2019s rare, so it\u2019s worth a second look.'}</h3><div id="cardSend"></div>`;
+    <h2 class="h3" tabindex="-1">${n?`${many(n)}. Start with this one: ${low(L[0].l)}.`:'No leaks from your answers. That\u2019s rare, so it\u2019s worth a second look.'}</h2><div id="cardSend"></div>`;
     $('#redo').onclick=redo;
     if(Lead.S.sent)$('#cardSend').innerHTML=`<p class="msg" style="margin:0">Sent. We replied in ${Lead.S.sent.secs} seconds.</p><a class="btn" href="#send" style="width:100%;margin-top:14px">See the reply</a>`;
     else{capture($('#cardSend'),'c1','Send me the full list');$('#cardSend').insertAdjacentHTML('beforeend','<p class="small" style="margin-top:12px"><a href="#list">Read it on this page first</a></p>')}
   }else{
     const j=J[S.i],b=(v,t)=>`<button type="button" data-v="${v}" aria-pressed="${S.a[S.i]===v}">${t}</button>`;
-    c.innerHTML=`<div class="count"><span>Question ${S.i+1} of 8</span><button class="link" type="button" id="prev">Back</button></div><h3 tabindex="-1">${j.q(kind())}</h3><div class="ans">${b('yes','Yes')}${b('no','No')}${b('maybe','Not sure')}</div>`;
+    c.innerHTML=`<div class="count"><span>Question ${S.i+1} of 8</span><button class="link" type="button" id="prev">Back</button></div><h2 class="h3" tabindex="-1">${j.q(kind())}</h2><div class="ans">${b('yes','Yes')}${b('no','No')}${b('maybe','Not sure')}</div>`;
     c.querySelectorAll('.ans button').forEach(x=>x.onclick=()=>{S.a[S.i]=x.dataset.v;S.i=S.a.findIndex((v,k)=>k>S.i&&!v);if(S.i<0)S.i=S.a.findIndex(v=>!v);if(S.i<0){S.i=8;S.when=Date.now();track('finish')}back=false;save();paint();refocus()});
     $('#prev').onclick=()=>{if(S.i)S.i--;else S.k='';paint();refocus()};
   }
 }
-const refocus=()=>{const h=$('#card h3');h.tabIndex=-1;h.style.outline='none';h.focus({preventScroll:true})};
+const refocus=()=>{const h=$('#card h2');h.tabIndex=-1;h.style.outline='none';h.focus({preventScroll:true})};
 function redo(){S.a.fill(null);S.i=0;S.when=null;S.k='';back=false;save();paint();refocus()}
 function setKind(k){S.k=k;const v=K1[k];$('#kind2').value=k;$('#cQuiet').value=v.q;$('#cBook').value=v.b;$('#cVal').value=v.val;save();paint();worth();demos()}
 
 /* ---------- Leak list ---------- */
 function list(){
   const L=leaks(),n=S.a.filter(Boolean).length,t=L[0],k=kind();
-  $('#listTitle').textContent=!n?'Your leak list':done()?(L.length?`You have ${many(L.length)}`:'No leaks found'):`${L.length} so far, ${8-n} to check`;
+  $('#listTitle').textContent=!n?'Your leak list':done()?(L.length?`You have ${many(L.length)}`:'No leaks found'):(L.length?`${many(L.length)} so far, ${8-n} to check`:`No leaks so far, ${8-n} to check`);
   $('#first').innerHTML=t?`<div class="first"><h3>Fix this first: ${low(t.l)}</h3><p>${t.pri<5?'These people already want to buy, so it\u2019s often the quickest one to win back.':'Nothing closer to the sale is leaking, so this is the next one worth fixing.'}</p><p><strong>The fix:</strong> ${t.f}.</p></div>`
     :`<div class="first calm"><h3>${done()?'Your answers look watertight':'Nothing checked yet'}</h3><p>${done()?'Leave an email or mobile number and we\u2019ll look for the leaks that don\u2019t show up in eight questions.':'Answer the eight questions above and your first fix shows here.'}</p></div>`;
   const rank=j=>({no:0,maybe:1,null:2,yes:3})[j.s]*10+j.pri;

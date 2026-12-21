@@ -25,7 +25,7 @@ input[type=range]{width:100%;height:44px;accent-color:var(--flow)}
 .say{grid-area:say}.ask{grid-area:ask;margin-top:32px}.pipe{grid-area:pipe;align-self:center}
 .pipe canvas{display:block;width:100%;height:clamp(250px,44vw,540px);-webkit-mask-image:linear-gradient(90deg,#0000,#000 44px);mask-image:linear-gradient(90deg,#0000,#000 44px)}
 .card{background:var(--panel);border-radius:10px;padding:22px;min-height:214px;display:flex;flex-direction:column;gap:16px}
-.card h3{font-size:clamp(20px,2vw,24px)}
+.card h2,.card h3{font-size:clamp(20px,2vw,24px)}
 .count{display:flex;justify-content:space-between;align-items:center;font-size:15px;color:var(--soft);min-height:24px}
 .link{background:none;border:0;padding:10px 0;margin:-10px 0;color:var(--flow);text-decoration:underline;text-underline-offset:3px;font-size:15px}
 .ans{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:auto}
@@ -125,3 +125,5 @@ textarea{width:100%;min-height:130px;margin-top:6px;padding:12px 14px;background
 .leakrow .gets{margin-top:0}.leakrow .gets li:first-child{border-top:0;padding-top:2px}.leakrow .gets li:first-child::before{top:6px}
 @media(max-width:700px){.cost{grid-template-columns:minmax(0,1fr)}}
 .prose .leakrow h3{margin:0}.prose p+.leakrow{margin-top:24px}.prose .cost .big{font-size:clamp(32px,3.2vw,38px)}
+
+.kick{font-size:15px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:var(--flow);margin-bottom:12px}

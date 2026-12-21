@@ -4,7 +4,7 @@
   const ENDPOINT = 'https://pgcahzxhuzqzqantvmpg.supabase.co/functions/v1/leads', HELLO = 'hello@aiengineered.co.uk';
   const $ = s => document.querySelector(s), calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
   const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-  const low = t => t.charAt(0).toLowerCase() + t.slice(1), many = n => `${n} possible ${n > 1 ? 'leaks' : 'leak'}`;
+  const low = t => t.charAt(0).toLowerCase() + t.slice(1), many = n => `${n} possible ${n === 1 ? 'leak' : 'leaks'}`;
   const FAIL = `That didn\u2019t send. Check your connection and try again, or email ${HELLO}.`;
   const S = { sent: null, typed: '' };
   // The home page replaces these with the visitor's own answers.
