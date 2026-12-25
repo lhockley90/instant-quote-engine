@@ -8,7 +8,7 @@ ADDRESS = os.environ.get('BUSINESS_ADDRESS', '')   # plain text: only used if th
 # AI crawlers and text searches of this public repo, while still being there for anyone who needs it (UK law).
 ADDRESS_HIDDEN = os.environ.get('BUSINESS_ADDRESS_HIDDEN', 'RUY0IDJWQyB5cnRuZXZvQyAseWF3c2duaUsgMjU=')
 OWNER = 'Liam Hockley'                              # legal notices only, never in the marketing pages
-V = '12'
+V = '13'
 TODAY = datetime.date.today().isoformat()
 TODAY_LONG = datetime.date.today().strftime('%-d %B %Y')
 e = lambda s: html.escape(str(s), quote=True)

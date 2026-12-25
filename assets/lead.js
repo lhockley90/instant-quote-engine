@@ -118,7 +118,7 @@
   }
 
   /* Reminder bar: only while nothing has been sent, and never over the form itself */
-  const near = {}; let barText = () => ['Free one-minute check', 'Get my leak list', '#getcheck'];
+  const near = {}; let barText = () => ['Free one-minute check', 'Get my leak list', $('#getcheck') ? '#getcheck' : '/'];
   function bar() { const b = $('#bar'); if (!b) return; const t = barText(); b.hidden = Object.values(near).some(Boolean) || !!S.sent; $('#barT').textContent = t[0]; $('#barB').textContent = t[1]; $('#barB').href = t[2]; }
   if ($('#bar')) { const o = new IntersectionObserver(e => { e.forEach(x => { near[x.target.id] = x.isIntersecting; }); bar(); }, { rootMargin: '-90px 0px 0px 0px' }); document.querySelectorAll('[data-nobar]').forEach(x => { near[x.id] = true; o.observe(x); }); }
   document.querySelectorAll('.menu a').forEach(a => a.addEventListener('click', () => { a.closest('details').open = false; }));

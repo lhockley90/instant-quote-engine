@@ -1,12 +1,12 @@
 // Pure logic, so it can be tested without sending anything.
 import { pounds } from './pay.js';
 export const LEAKS = [
-  ["People nearby can't find you", 'your Google profile, search pages and the details AI tools look for', 5],
+  ["People nearby can't find you", 'your Google profile, search pages and the details AI tools look for', 6],
   ['No way to enquire out of hours', 'an enquiry form, instant price guide or chat that never closes', 2],
   ['Enquiries wait for a reply', 'an automatic reply in seconds, in your own words', 1],
   ['Quiet customers never get chased', 'polite follow-ups that stop when they answer', 3],
   ["Customers can't book or pay on the spot", 'online booking, deposits and payments', 4],
-  ['Past customers never hear from you', 'reminders, offers and loyalty', 6],
+  ['Past customers never hear from you', 'reminders, offers and loyalty', 5],
   ["Customers aren't asked for reviews", 'an automatic review request every time', 7],
   ["You can't see what you're losing", 'a simple report of where people come from and where they stop', 8]];
 export const KINDS = { clinic: 'Clinic or dentist', salon: 'Salon or beauty', tattoo: 'Tattoo or piercing', trade: 'Trade or home service', venue: 'Venue or restaurant', firm: 'Professional firm', shop: 'Shop or online store', other: 'Other' };
@@ -34,7 +34,10 @@ export function parseMore(b) {
   const x = parse({ email: b.email, phone: b.phone });
   return { ref: b.ref, business, name: clean(b.name, 80) || null, site: clean(b.site, 200) || null, remind: b.remind === true, email: x?.email ?? null, phone: x?.phone ?? null };
 }
-export const rank = a => LEAKS.map((l, i) => ({ leak: l[0], fix: l[1], pri: l[2], s: (a || [])[i] })).filter(x => x.s === 'no' || x.s === 'maybe').sort((x, y) => (x.s === 'no' ? 0 : 1) - (y.s === 'no' ? 0 : 1) || x.pri - y.pri);
+// New visitors come after every leak that loses the customers a business already has, even one they're only unsure about. home.js does the same.
+const FOUND = 6;
+export const holesFirst = L => { const i = L.findIndex(x => x.pri === FOUND), j = L.reduce((n, x, k) => (x.pri < FOUND ? k : n), -1); if (i > -1 && j > i) L.splice(j, 0, L.splice(i, 1)[0]); return L; };
+export const rank = a => holesFirst(LEAKS.map((l, i) => ({ leak: l[0], fix: l[1], pri: l[2], s: (a || [])[i] })).filter(x => x.s === 'no' || x.s === 'maybe').sort((x, y) => (x.s === 'no' ? 0 : 1) - (y.s === 'no' ? 0 : 1) || x.pri - y.pri));
 export const intl = p => { const d = String(p || '').replace(/[^\d+]/g, ''); return d.startsWith('+') ? d.slice(1) : d.startsWith('00') ? d.slice(2) : d.startsWith('0') ? '44' + d.slice(1) : d; };
 export const showPhone = p => String(p || '').replace(/^\+44(\d{4})(\d{6})$/, '0$1 $2');
 const low = t => t.charAt(0).toLowerCase() + t.slice(1), subj = s => s.replace(/[\r\n]+/g, ' ').slice(0, 150);
@@ -54,7 +57,7 @@ ${l.question ? `<p>They asked:</p><p style="background:#eef5f6;padding:12px 14px
 ${btn(desk, l.email ? 'Reply as hello@' : 'Open this lead')}${l.phone ? `<p><a href="https://wa.me/${intl(l.phone)}">WhatsApp them</a>, or call <a href="tel:+${intl(l.phone)}">${esc(l.phone)}</a>. They'll see your number.</p>` : ''}
 <p>Use the button, not your email app's reply. A reply to this email only comes back to you. They've been told a person will answer within one working day.</p>`, true);
   if (kind === 'reply') return out(l.question ? 'We got your message' : L.length ? 'Your leak list' : 'Your leak check',
-    `<p>${hi}, thanks for ${l.question ? 'getting in touch' : `checking ${b}`}.</p>${l.question ? '<p>A person will answer within one working day. You can add anything you\'ve forgotten by replying to this email.</p>' : L.length ? `<p>You have ${L.length} possible leak${L.length > 1 ? 's' : ''}. Start with this one:</p><p style="background:#ff7561;color:#2a0703;padding:14px 16px;border-radius:6px"><b>${t.leak}</b><br>The fix: ${t.fix}.</p>${L.length > 1 ? `<p>The rest, in the order we'd fix them:</p><ol start="2">${L.slice(1).map(x => `<li><b>${x.leak}.</b> The fix: ${x.fix}.</li>`).join('')}</ol>` : ''}<p>Want a fixed price? One fix starts at £295, then £39 a month. <a href="${c.site}/pricing/">See what's included</a>, then reply with your business name and website or social media page. A person will look at it within one working day.</p>` : `<p>Reply with your business name and website or social media page, and we'll run the check for you.</p>`}<p>This message was sent automatically. A person reads your replies.</p>`);
+    `<p>${hi}, thanks for ${l.question ? 'getting in touch' : `checking ${b}`}.</p>${l.question ? '<p>A person will answer within one working day. You can add anything you\'ve forgotten by replying to this email.</p>' : L.length ? `<p>You have ${L.length} possible leak${L.length > 1 ? 's' : ''}. Start with this one:</p><p style="background:#ff7561;color:#2a0703;padding:14px 16px;border-radius:6px"><b>${t.leak}</b><br>The fix: ${t.fix}.</p>${L.length > 1 ? `<p>The rest, in the order we'd fix them:</p><ol start="2">${L.slice(1).map(x => `<li><b>${x.leak}.</b> The fix: ${x.fix}.</li>`).join('')}</ol>` : ''}${L.some(x => x.pri === FOUND) && L.some(x => x.pri < FOUND) ? '<p>Getting found comes after the leaks that lose customers you already have. Otherwise new people slip away too.</p>' : ''}<p>Want a fixed price? One fix starts at £295, then £39 a month. <a href="${c.site}/pricing/">See what's included</a>, then reply with your business name and website or social media page. If you know them, add roughly how many enquiries you get a month and what a typical customer is worth. A person will look at it within one working day.</p>` : `<p>Reply with your business name and website or social media page, and we'll run the check for you.</p>`}<p>This message was sent automatically. A person reads your replies.</p>`);
   if (kind === 'thanks') return out(`We're checking ${l.business || 'your business'}`, `<p>${hi}, thanks. We have what we need to check ${b}.</p><p>A person will look at how customers find you, reach you and what happens next, then send you a fixed price in writing within one working day. Nothing starts until you agree it.</p>${c.phone ? `<p>If you'd rather talk, call or WhatsApp <a href="https://wa.me/${intl(c.phone)}">${esc(showPhone(c.phone))}</a>.</p>` : ''}<p>You can reply to this email with anything else we should know.</p>`);
   if (kind === 'chase1') return out('Did your leak list make sense?', `<p>${hi}, just checking you saw the list for ${b}.</p>${t ? `<p>If you only fix one thing, make it this: ${low(t.leak)}.</p>` : ''}<p>One fix starts at £295, then £39 a month, and <a href="${c.site}/pricing/">this is what you get</a>. Want your exact price? Reply with your business name and we'll send one within one working day.</p>`);
   if (kind === 'chase2') return out('Last one from us', `<p>${hi}, we won't keep messaging. Your leak list still stands, and you can reply to this whenever you're ready.</p>`);

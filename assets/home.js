@@ -15,18 +15,20 @@ const K1={
 
 /* ---------- The eight joints ---------- */
 const J=[
- {n:'Get found',fix:'found',pri:5,q:()=>'Do you show up when someone nearby searches for what you do?',l:()=>"People nearby can't find you",ok:()=>'People nearby can find you',f:'Google profile, search pages and the details AI tools look for'},
+ {n:'Get found',fix:'found',pri:6,q:()=>'Do you show up when someone nearby searches for what you do?',l:()=>"People nearby can't find you",ok:()=>'People nearby can find you',f:'Google profile, search pages and the details AI tools look for'},
  {n:'Enquire',fix:'catch',pri:2,q:k=>`Can ${k.pl} get in touch at 9pm without ringing you?`,l:()=>'No way to enquire out of hours',ok:()=>'People can enquire any time',f:'An enquiry form, instant price guide or chat that never closes'},
  {n:'Reply',fix:'reply',pri:1,q:()=>'Does every enquiry get a reply within minutes, even when you\u2019re busy?',l:()=>'Enquiries wait for a reply',ok:()=>'Enquiries get a fast reply',f:'An automatic reply in seconds, in your own words'},
  {n:'Chase',fix:'reply',pri:3,q:k=>`Does someone follow up when a ${k.who} goes quiet?`,l:k=>`Quiet ${k.pl} never get chased`,ok:k=>`Quiet ${k.pl} get chased`,f:'Polite follow-ups that stop when they answer'},
  {n:'Get paid',fix:'paid',pri:4,q:k=>`Can ${k.pl} book or pay on the spot?`,l:k=>`${cap(k.pl)} can't book or pay on the spot`,ok:k=>`${cap(k.pl)} can book or pay on the spot`,f:'Online booking, deposits and payments'},
- {n:'Come back',fix:'back',pri:6,q:k=>`Do past ${k.pl} hear from you again?`,l:k=>`Past ${k.pl} never hear from you`,ok:k=>`Past ${k.pl} hear from you`,f:'Reminders, offers and loyalty'},
+ {n:'Come back',fix:'back',pri:5,q:k=>`Do past ${k.pl} hear from you again?`,l:k=>`Past ${k.pl} never hear from you`,ok:k=>`Past ${k.pl} hear from you`,f:'Reminders, offers and loyalty'},
  {n:'Reviews',fix:'trust',pri:7,q:k=>`Do you ask every ${k.who} for a review?`,l:k=>`${cap(k.pl)} aren't asked for reviews`,ok:k=>`Every ${k.who} gets asked for a review`,f:'An automatic review request every time'},
  {n:'Numbers',fix:'nums',pri:8,q:()=>'Do you know how many enquiries you lost last month?',l:()=>"You can't see what you're losing",ok:()=>'You know what you lose',f:'A simple report of where people come from and where they stop'}];
 const S={k:'',biz:'',a:Array(8).fill(null),i:0,open:'reply',when:null};
 const KEY='aie-check-2',kind=()=>K1[S.k]||K1.other,myName=()=>S.biz.trim()||'Your '+kind().my;
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify({k:S.k,a:S.a,i:S.i,when:S.when}))}catch(e){}};
-const leaks=()=>J.map((j,i)=>({...j,i,s:S.a[i],l:j.l(kind())})).filter(j=>j.s==='no'||j.s==='maybe').sort((x,y)=>(x.s==='no'?0:1)-(y.s==='no'?0:1)||x.pri-y.pri);
+// Getting found waits behind every leak that loses the customers a business already has. The emails do the same (backend/leads/logic.js).
+const holesFirst=L=>{const i=L.findIndex(x=>x.pri===6),j=L.reduce((n,x,k)=>x.pri<6?k:n,-1);if(i>-1&&j>i)L.splice(j,0,L.splice(i,1)[0]);return L};
+const leaks=()=>holesFirst(J.map((j,i)=>({...j,i,s:S.a[i],l:j.l(kind())})).filter(j=>j.s==='no'||j.s==='maybe').sort((x,y)=>(x.s==='no'?0:1)-(y.s==='no'?0:1)||x.pri-y.pri));
 const done=()=>S.a.every(Boolean);
 
 /* ---------- Question card ---------- */
@@ -60,8 +62,8 @@ function list(){
   $('#listTitle').textContent=!n?'Your leak list':done()?(L.length?`You have ${many(L.length)}`:'No leaks found'):(L.length?`${many(L.length)} so far, ${8-n} to check`:`No leaks so far, ${8-n} to check`);
   $('#first').innerHTML=t?`<div class="first"><h3>Fix this first: ${low(t.l)}</h3><p>${t.pri<5?'These people already want to buy, so it\u2019s often the quickest one to win back.':'Nothing closer to the sale is leaking, so this is the next one worth fixing.'}</p><p><strong>The fix:</strong> ${t.f}.</p></div>`
     :`<div class="first calm"><h3>${done()?'Your answers look watertight':'Nothing checked yet'}</h3><p>${done()?'Leave an email or mobile number and we\u2019ll look for the leaks that don\u2019t show up in eight questions.':'Answer the eight questions above and your first fix shows here.'}</p></div>`;
-  const rank=j=>({no:0,maybe:1,null:2,yes:3})[j.s]*10+j.pri;
-  $('#leaks').innerHTML=J.map((j,i)=>({...j,s:S.a[i]})).sort((a,b)=>rank(a)-rank(b)).map(j=>`<li><i class="dot ${j.s||''}"></i><div><b>${j.s==='yes'?j.ok(k):j.s?j.l(k):j.n}</b><span>${j.s==='yes'?'Holding':j.s==='maybe'?'Worth checking. '+j.f:j.s?j.f:'Not checked yet'}</span></div></li>`).join('');
+  const at=j=>L.findIndex(x=>x.i===j.i),rank=j=>at(j)>-1?at(j):(j.s?20:10)+j.pri;
+  $('#leaks').innerHTML=J.map((j,i)=>({...j,i,s:S.a[i]})).sort((a,b)=>rank(a)-rank(b)).map(j=>`<li><i class="dot ${j.s||''}"></i><div><b>${j.s==='yes'?j.ok(k):j.s?j.l(k):j.n}</b><span>${j.s==='yes'?'Holding':j.s==='maybe'?'Worth checking. '+j.f:j.s?j.f:'Not checked yet'}</span></div></li>`).join('');
   $('#pipe').setAttribute('aria-label','A pipe carrying people through eight joints. '+(n?`${L.length} leaking so far: ${L.map(x=>x.n).join(', ')||'none'}.`:'Joints you answer no to spring a leak.'));
 }
 

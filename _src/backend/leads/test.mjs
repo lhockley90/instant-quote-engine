@@ -11,7 +11,10 @@ for (const l of [full, bare, ph]) for (const k of ['reply', 'alert', 'details', 
 assert(/07700 900123/.test(email('thanks', full, C).html));
 const K = x => plan(x).map(y => y.kind).join(); assert.equal(K(full), 'reply,alert,chase1,chase2'); assert.equal(K(bare), 'reply,alert'); assert.equal(K(ph), 'alert');
 assert(/desk\/#in/.test(loginEmail('https://s/desk/#in=1').html)); assert(!/<script/.test(replyEmail(full, '<script>\n\nhi', C).html)); assert(/Your week: 3 leads/.test(weekEmail({ leads: [{ landing: '/', n: 3 }], steps: {}, pages: [], waiting: 1 }, C).subject));
-assert.equal(rank(A)[0].leak, 'Enquiries wait for a reply'); console.log('logic tests pass');
+assert.equal(rank(A)[0].leak, 'Enquiries wait for a reply');
+{ const N = a => rank(a).map(x => x.pri).join(), O = ['yes', 'yes', 'yes', 'yes', 'yes', 'yes', 'yes', 'yes'], w = o => O.map((v, i) => o[i] ?? v);
+  assert.equal(N(A), '1,3,5,8,4,6'); assert.equal(N(w({ 0: 'no', 3: 'maybe' })), '3,6', 'chasing comes before getting found, even when unsure'); assert.equal(N(w({ 0: 'no', 6: 'maybe', 7: 'no' })), '6,8,7'); assert.equal(N(w({ 0: 'no' })), '6'); assert.equal(N(O), ''); assert.equal(N(Array(8).fill('no')), '1,2,3,4,5,6,7,8');
+  assert(/Getting found comes after/.test(email('reply', { ...base, answers: A }, C).html)); assert(!/Getting found comes after/.test(email('reply', { ...base, answers: w({ 0: 'no' }) }, C).html)); } console.log('logic tests pass');
 { const { cleanFrom, weekEmail } = await import('./logic.js');
   const want = { 'l.instagram.com': 'instagram', instagram: 'instagram', 'www.google.co.uk': 'google', 'gemini.google.com': 'gemini', 'chatgpt.com': 'chatgpt', 'm.facebook.com': 'facebook', 'phone-call': 'phone-call', '<b>Hi</b>': 'bhib', '': 'direct', 't.co': 'x', 'com.google.android.gm': 'com.google.android.gm' };
   for (const k in want) if (cleanFrom(k) !== want[k] && k !== 'com.google.android.gm') throw new Error(`${k}: ${cleanFrom(k)}`);
