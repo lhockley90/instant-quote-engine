@@ -8,7 +8,7 @@ ADDRESS = os.environ.get('BUSINESS_ADDRESS', '')   # plain text: only used if th
 # AI crawlers and text searches of this public repo, while still being there for anyone who needs it (UK law).
 ADDRESS_HIDDEN = os.environ.get('BUSINESS_ADDRESS_HIDDEN', 'RUY0IDJWQyB5cnRuZXZvQyAseWF3c2duaUsgMjU=')
 OWNER = 'Liam Hockley'                              # legal notices only, never in the marketing pages
-V = '14'
+V = '15'
 # Filled in by build.py when a page is written: the day its words last really changed (kept in dates.json), not the day of the build.
 TODAY, TODAY_LONG = '@@ISO@@', '@@LONG@@'
 e = lambda s: html.escape(str(s), quote=True)

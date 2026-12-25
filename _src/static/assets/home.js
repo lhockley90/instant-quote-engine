@@ -70,8 +70,8 @@ function list(){
 /* ---------- What it could be worth ---------- */
 function worth(){
   const v=id=>Math.max(0,parseFloat($(id).value)||0),m=v('#cQuiet')*Math.min(10,v('#cBook'))/10*v('#cVal');
-  $('#sum').textContent=gbp(m)+' a month';
-  $('#sumYear').textContent=`About ${gbp(m*12)} a year, if every one of them had been answered.`;
+  $('#sum').textContent=`About ${gbp(m)} a month`;
+  $('#sumYear').textContent=`That\u2019s around ${gbp(m*12)} a year. An estimate, based on how many you normally book.`;
 }
 ['#cQuiet','#cBook','#cVal'].forEach(i=>$(i).addEventListener('input',worth));
 

@@ -69,9 +69,9 @@ def home(guides, bing=''):
 <section id="list"><div class="wrap">
   <h2 id="listTitle">Your leak list</h2><p class="lede" id="listSub">It fills in as you answer. The leak closest to a sale goes to the top, because those people already want to buy.</p>
   <div class="two"><div><div id="first"></div><ul class="leaks" id="leaks"></ul></div><div>
-    <div class="worth"><h3>What could it be worth?</h3><p class="small" style="margin-top:6px">Example numbers. Change them to match your business.</p>
-      <div class="trio"><label for="cQuiet">Enquiries a month that go quiet<input id="cQuiet" type="number" inputmode="numeric" min="0" max="9999" value="10"></label><label for="cBook">Out of ten, how many would book<input id="cBook" type="number" inputmode="numeric" min="0" max="10" value="3"></label><label for="cVal">Typical job, in pounds<input id="cVal" type="number" inputmode="decimal" min="0" max="999999" value="100"></label></div>
-      <div class="sum" id="sum" aria-live="polite">£300 a month</div><p class="small" id="sumYear" style="margin-top:6px">About £3,600 a year, if every one of them had been answered.</p></div>
+    <div class="worth"><h3>What are missed enquiries costing you?</h3><p class="small" style="margin-top:6px">Example numbers. Change them to match your business.</p>
+      <div class="trio"><label for="cQuiet">Enquiries a month you miss or get to too late<input id="cQuiet" type="number" inputmode="numeric" min="0" max="9999" value="10"></label><label for="cBook">Out of ten you do reply to, how many book<input id="cBook" type="number" inputmode="numeric" min="0" max="10" value="3"></label><label for="cVal">Typical job, in pounds<input id="cVal" type="number" inputmode="decimal" min="0" max="999999" value="100"></label></div>
+      <div class="sum" id="sum" aria-live="polite">About £300 a month</div><p class="small" id="sumYear" style="margin-top:6px">That’s around £3,600 a year. An estimate, based on how many you normally book.</p></div>
     <div id="getcheck" data-box data-nobar></div></div></div>
 </div></section>
 <section id="fixes"><div class="wrap"><h2>Every leak has a fix. Try each one.</h2><p class="lede">Small working versions, shown the way they’d look for you. Prices and names in them are examples.</p>
