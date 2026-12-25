@@ -130,7 +130,7 @@
   const calc = $('#calc');
   if (calc) {
     const gbp = n => '£' + Math.round(n).toLocaleString('en-GB'), v = i => Math.max(0, parseFloat($(i).value) || 0);
-    const run = () => { const m = v('#mQuiet') * Math.min(100, v('#mRate')) / 100 * v('#mVal'), y = m * 12; $('#mSum').textContent = gbp(m) + ' a month'; $('#mYear').textContent = `${gbp(y)} a year. ${v('#mQuiet')} missed enquiries \u00d7 ${Math.min(100, v('#mRate'))}% \u00d7 ${gbp(v('#mVal'))}.`; $('#mBack').textContent = `If you won back just one in four of those bookings, that would be ${gbp(y / 4)} a year.`; };
+    const run = () => { const m = v('#mQuiet') * Math.min(100, v('#mRate')) / 100 * v('#mVal'), y = m * 12; $('#mSum').textContent = `About ${gbp(m)} a month`; $('#mYear').textContent = `That\u2019s around ${gbp(y)} a year. ${v('#mQuiet')} missed enquiries \u00d7 ${Math.min(100, v('#mRate'))}% \u00d7 ${gbp(v('#mVal'))}.`; $('#mBack').textContent = `If you won back just one in four of those bookings, that would be about ${gbp(y / 4)} a year.`; };
     calc.addEventListener('input', run); run();
   }
   /* Business details: the address is stored reversed and encoded, and only written out when someone asks for it */

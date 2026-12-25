@@ -22,7 +22,7 @@ const J=[
  {n:'Get paid',fix:'paid',pri:4,q:k=>`Can ${k.pl} book or pay on the spot?`,l:k=>`${cap(k.pl)} can't book or pay on the spot`,ok:k=>`${cap(k.pl)} can book or pay on the spot`,f:'Online booking, deposits and payments'},
  {n:'Come back',fix:'back',pri:5,q:k=>`Do past ${k.pl} hear from you again?`,l:k=>`Past ${k.pl} never hear from you`,ok:k=>`Past ${k.pl} hear from you`,f:'Reminders, offers and loyalty'},
  {n:'Reviews',fix:'trust',pri:7,q:k=>`Do you ask every ${k.who} for a review?`,l:k=>`${cap(k.pl)} aren't asked for reviews`,ok:k=>`Every ${k.who} gets asked for a review`,f:'An automatic review request every time'},
- {n:'Numbers',fix:'nums',pri:8,q:()=>'Do you know how many enquiries you lost last month?',l:()=>"You can't see what you're losing",ok:()=>'You know what you lose',f:'A simple report of where people come from and where they stop'}];
+ {n:'Numbers',fix:'nums',pri:8,q:()=>'Do you know how many enquiries you got last month, and how many booked?',l:()=>"You can't see what you're losing",ok:()=>'You know your numbers',f:'A simple report of where people come from and where they stop'}];
 const S={k:'',biz:'',a:Array(8).fill(null),i:0,open:'reply',when:null};
 const KEY='aie-check-2',kind=()=>K1[S.k]||K1.other,myName=()=>S.biz.trim()||'Your '+kind().my;
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify({k:S.k,a:S.a,i:S.i,when:S.when}))}catch(e){}};
