@@ -6,7 +6,7 @@ dict(slug='ai-receptionist', seo='AI receptionist for small businesses: answers 
 <h2>What it does</h2>
 <ul><li><strong>Replies in seconds</strong> to website enquiries, at any hour, in wording you've agreed.</li><li><strong>Books people in</strong> to the times you've left free, with a deposit if you want one.</li><li><strong>Follows up</strong> people who go quiet, then stops when they answer or say no.</li><li><strong>Alerts you</strong> when somebody needs a person.</li></ul>
 <h2>What it doesn't do</h2>
-<ul><li>It doesn't pretend to be a person. It says it's automated.</li><li>It doesn't guess. If it can't answer, it takes their details and passes them to you.</li><li>It doesn't cover phone calls unless we set that up for you.</li></ul>
+<ul><li>It doesn't pretend to be a person. It says it's automated.</li><li>It doesn't guess. If it can't answer, it takes their details and passes them to you.</li><li>It doesn't cover phone calls unless we set that up for you. If those are your problem, start with <a href="/guides/missed-call-text-back/">missed calls</a>.</li></ul>
 <h2>How it compares</h2>
 <table class="stack"><thead><tr><th>Option</th><th>Answers at 9pm</th><th>Books people in</th><th>Follows up</th></tr></thead><tbody>
 <tr><td>Contact form</td><td>No, it waits for you</td><td>No</td><td>No</td></tr>
@@ -14,7 +14,7 @@ dict(slug='ai-receptionist', seo='AI receptionist for small businesses: answers 
 <tr><td>Receptionist</td><td>Not usually</td><td>Yes</td><td>When there's time</td></tr>
 <tr><td>Automated front desk</td><td>Yes</td><td>Yes</td><td>Yes</td></tr>
 </tbody></table>
-<p>A good receptionist does plenty this can't, such as calming a worried customer. If you have one, the front desk covers the hours and messages they can't get to.</p>
+<p>A good receptionist does plenty this can't, such as calming a worried customer. If you have one, the front desk covers the hours and messages they can't get to. <a href="/guides/ai-receptionist-cost-uk/">Compare what each one costs</a>.</p>
 <h2>You can test ours now</h2>
 <p>This website runs on one. Leave an email address below and time the reply, or tap "Ask a question" at the top of the page.</p>''',
  faqs=[('How much does an AI receptionist cost?',f'Ours starts at {FROM} to keep it running. Larger businesses cost more, because there’s more to connect. You get your exact price in writing before anything starts.'),('Does it work with my existing website?','Usually, yes. It can also run from a link in your social media bio if you don’t have a website.'),('What happens if it gets something wrong?','It only uses answers you’ve approved, so it can’t make up a price. You can read what it sends and change the wording at any time.')]),
